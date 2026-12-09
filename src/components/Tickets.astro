@@ -1,0 +1,146 @@
+---
+// Pagina de ingressos (/ingressos e /en/tickets): todas as proximas noites, cada
+// uma com o botao de compra do proprio link (Pensa no Evento ou Sympla). E o
+// endereco que vai na bio do Instagram. A lista vem do mesmo /site/agenda da home.
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Visit from './Visit.astro';
+import TabBar from './TabBar.astro';
+import { t, CONTACT, type Locale } from '../i18n/dict';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.ticketsPage;
+const home = locale === 'pt' ? '/' : '/en/';
+const otherHref = locale === 'pt' ? `/en/${t('en').ticketsPage.path}` : `/${t('pt').ticketsPage.path}`;
+const cfg = {
+  api: `${CONTACT.apiBase}/site/agenda`,
+  locale: locale === 'pt' ? 'pt-BR' : 'en-GB',
+  buy: p.buy,
+  soon: p.soon,
+  via: p.via,
+  age: d.agenda.age,
+  empty: p.empty,
+  error: p.error,
+};
+---
+<Base locale={locale} ptPath={t('pt').ticketsPage.path} enPath={t('en').ticketsPage.path} title={p.title} description={p.description}>
+  <Header locale={locale} base={home} otherHref={otherHref} />
+  <main>
+    <section id="ingressos" class="tk grain">
+      <div class="wrap tk-in">
+        <div class="eyebrow tech">{p.eyebrow}</div>
+        <h1 class="display tk-title">{p.heading}</h1>
+        <p class="tk-lead">{p.lead}</p>
+
+        <ol class="tk-list" data-tk-list aria-live="polite">
+          {[0, 1, 2].map(() => (
+            <li class="tk-row skel" aria-hidden="true"><span class="tk-fl"></span><span class="tk-info"><span class="sk sk-s"></span><span class="sk sk-l"></span><span class="sk sk-b"></span></span></li>
+          ))}
+          <li class="sr-only">{p.loading}</li>
+        </ol>
+
+        <div class="tk-more">
+          <a class="btn btn-ghost" href={CONTACT.ticketsUrl} target="_blank" rel="noopener">{p.allPensa}</a>
+          <a class="btn btn-ghost" href={`https://www.instagram.com/${CONTACT.instagram}/`} target="_blank" rel="noopener">{p.follow}</a>
+        </div>
+      </div>
+      <script type="application/json" data-tk-cfg set:html={JSON.stringify(cfg)} />
+    </section>
+  </main>
+  <Visit locale={locale} />
+  <TabBar locale={locale} base={home} current="tickets" />
+</Base>
+
+<script>
+  type Ev = { id: string; name: string; startsAt: string; coverUrl: string | null; ticketUrl: string | null; ageRating: number | null };
+  const cfg = JSON.parse(document.querySelector('[data-tk-cfg]')?.textContent || '{}');
+  const list = document.querySelector<HTMLElement>('[data-tk-list]')!;
+  const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(cfg.locale, { timeZone: 'America/Sao_Paulo', ...o }).format(new Date(iso));
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  // de onde e o ingresso, para a pessoa saber para onde vai
+  const seller = (url: string) => {
+    const h = new URL(url).hostname.replace(/^www\./, '');
+    if (h.includes('pensanoevento')) return 'Pensa no Evento';
+    if (h.includes('sympla')) return 'Sympla';
+    return h;
+  };
+  const row = (e: Ev) => {
+    const day = fmt(e.startsAt, { day: '2-digit' });
+    const month = fmt(e.startsAt, { month: 'short' }).replace('.', '').toUpperCase();
+    const wd = fmt(e.startsAt, { weekday: 'long' }).toUpperCase();
+    const time = fmt(e.startsAt, { hour: '2-digit', minute: '2-digit' });
+    const age = e.ageRating ? ` · ${esc(cfg.age)}` : '';
+    const url = e.ticketUrl ? esc(e.ticketUrl) : '';
+    const fl = e.coverUrl
+      ? `<img class="fl-bg" src="${esc(e.coverUrl)}" alt="" aria-hidden="true" loading="lazy" /><img class="fl" src="${esc(e.coverUrl)}" alt="" loading="lazy" />`
+      : `<span class="tk-noimg"><b>${day}</b>${month}</span>`;
+    const flyer = url ? `<a class="tk-fl" href="${url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${fl}</a>` : `<span class="tk-fl">${fl}</span>`;
+    const buy = url
+      ? `<a class="btn btn-solid tk-buy" href="${url}" target="_blank" rel="noopener">${esc(cfg.buy)}</a><span class="tk-via">${esc(cfg.via)} ${esc(seller(e.ticketUrl!))}</span>`
+      : `<span class="btn tk-soon" aria-disabled="true">${esc(cfg.soon)}</span>`;
+    return `<li class="tk-row">
+      ${flyer}
+      <div class="tk-info">
+        <span class="tk-date"><b>${day}</b> ${month} · ${wd} · ${time}${age}</span>
+        <h2>${esc(e.name)}</h2>
+        <div class="tk-cta">${buy}</div>
+      </div>
+    </li>`;
+  };
+  fetch(cfg.api, { credentials: 'omit' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((data: { upcoming: Ev[] }) => {
+      list.innerHTML = data.upcoming.length ? data.upcoming.map(row).join('') : `<li class="tk-status">${esc(cfg.empty)}</li>`;
+    })
+    .catch(() => { list.innerHTML = `<li class="tk-status">${esc(cfg.error)}</li>`; });
+</script>
+
+<style>
+  .tk { background: #191919; padding: clamp(40px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); min-height: 70vh; }
+  .tk-in { max-width: 900px; }
+  .tk-title { font-size: clamp(26px, 9vw, 68px); margin: 0; }
+  .tk-lead { font-size: 19px; max-width: 44ch; margin: 14px 0 0; opacity: .85; }
+  .tk-list { list-style: none; margin: 38px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tk-list :global(.tk-status) { font-size: 19px; opacity: .8; }
+  .tk-list :global(.tk-row) { display: grid; grid-template-columns: 168px 1fr; gap: 22px; background: var(--grafite); padding: 14px; align-items: stretch; }
+  .tk-list :global(.tk-fl) { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--preto); }
+  .tk-list :global(.tk-fl img.fl) { position: relative; width: 100%; height: 100%; object-fit: contain; }
+  .tk-list :global(img.fl-bg) { position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none; object-fit: cover; filter: blur(20px) brightness(.55) saturate(1.2); }
+  .tk-list :global(.tk-noimg) { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--label); font-weight: 700; letter-spacing: .14em; font-size: 12px; }
+  .tk-list :global(.tk-noimg b) { display: block; font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; font-size: 40px; letter-spacing: 0; color: var(--laranja); }
+  .tk-list :global(.tk-info) { display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 4px 0; min-width: 0; }
+  .tk-list :global(.tk-date) { font-family: var(--tech); font-size: 11px; letter-spacing: .14em; color: var(--laranja); }
+  .tk-list :global(.tk-date b) { font-size: 13px; }
+  .tk-list :global(h2) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; text-transform: uppercase; font-size: clamp(20px, 3vw, 30px); line-height: 1.1; margin: 0; flex: 1; overflow-wrap: anywhere; }
+  .tk-list :global(.tk-cta) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .tk-list :global(.tk-via) { font-family: var(--label); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+  .tk-list :global(.tk-soon) { opacity: .5; cursor: default; }
+  /* esqueleto enquanto carrega */
+  .skel .tk-fl, .skel .sk { position: relative; overflow: hidden; background: #262626; }
+  .skel .sk { display: block; height: 12px; margin-bottom: 10px; }
+  .skel .sk-s { width: 40%; } .skel .sk-l { width: 75%; height: 24px; } .skel .sk-b { width: 170px; height: 48px; margin-top: auto; }
+  .skel .tk-fl::after, .skel .sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 97, 0, .10) 45%, rgba(255, 255, 255, .07) 52%, transparent 75%); animation: sk 1.6s ease-in-out infinite; }
+  @keyframes sk { to { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .skel .tk-fl::after, .skel .sk::after { animation: none; } }
+  .tk-more { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
+
+  @media (max-width: 860px) {
+    .tk-lead { font-size: 17px; }
+    .tk-list { margin-top: 26px; gap: 12px; }
+    .tk-list :global(.tk-row) { grid-template-columns: 112px 1fr; gap: 14px; padding: 10px; }
+    .tk-list :global(.tk-row:active) { transform: scale(.99); transition: transform 80ms ease-out; }
+    .tk-list :global(.tk-row) { transition: transform .2s ease-out; }
+    .tk-list :global(.tk-info) { padding: 2px 2px 0 0; gap: 6px; }
+    .tk-list :global(.tk-date) { font-size: 10px; letter-spacing: .1em; }
+    .tk-list :global(h2) { font-size: 19px; }
+    .tk-list :global(.tk-cta) { flex-direction: column; align-items: stretch; gap: 6px; }
+    .tk-list :global(.tk-buy), .tk-list :global(.tk-soon) { min-height: 44px; padding: 0 12px; font-size: 13px; justify-content: center; }
+    .tk-list :global(.tk-via) { font-size: 10px; text-align: center; }
+    .tk-more { flex-direction: column; }
+    .tk-more .btn { justify-content: center; }
+  }
+</style>

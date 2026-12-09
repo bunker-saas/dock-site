@@ -2,12 +2,14 @@
 import '../styles/global.css';
 import { t, type Locale } from '../i18n/dict';
 
-interface Props { locale: Locale; path?: string }
-const { locale, path = '' } = Astro.props;
+interface Props { locale: Locale; ptPath?: string; enPath?: string; title?: string; description?: string }
+const { locale, ptPath = '', enPath = '' } = Astro.props;
 const d = t(locale);
+const title = Astro.props.title ?? d.meta.title;
+const description = Astro.props.description ?? d.meta.description;
 const site = 'https://dockbar.com.br';
-const ptUrl = `${site}/${path}`;
-const enUrl = `${site}/en/${path}`;
+const ptUrl = `${site}/${ptPath}`;
+const enUrl = `${site}/en/${enPath}`;
 const canonical = locale === 'pt' ? ptUrl : enUrl;
 ---
 <!doctype html>
@@ -15,8 +17,8 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{d.meta.title}</title>
-    <meta name="description" content={d.meta.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="pt-BR" href={ptUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
@@ -24,8 +26,8 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
     <meta name="theme-color" content="#121212" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={d.meta.title} />
-    <meta property="og:description" content={d.meta.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={`${site}/og.jpg`} />
     <meta property="og:locale" content={locale === 'pt' ? 'pt_BR' : 'en_US'} />

@@ -1,8 +1,11 @@
 ---
-import { t, CONTACT, type Locale } from '../i18n/dict';
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+import { t, type Locale } from '../i18n/dict';
+interface Props { locale: Locale; base?: string; otherHref?: string }
+// base: prefixo dos links das secoes ('' na home; '/' ou '/en/' em outra pagina)
+const { locale, base = '', otherHref } = Astro.props;
 const d = t(locale);
+const home = locale === 'pt' ? '/' : '/en/';
+const ticketsHref = `${home}${d.ticketsPage.path}`;
 const items = [
   ['#a-casa', d.nav.about],
   ['#agenda', d.nav.agenda],
@@ -18,13 +21,13 @@ const items = [
       <img src="/brand/logo-horizontal-branca.png" alt="D.O.C.K." width="150" height="36" />
     </a>
     <nav class="hdr-nav" aria-label="Menu">
-      {items.map(([href, label]) => <a href={href} class="label">{label}</a>)}
+      {items.map(([href, label]) => <a href={base + href} class="label">{label}</a>)}
     </nav>
     <div class="hdr-right">
-      <a class="lang label" href={d.langSwitch.otherHref} hreflang={locale === 'pt' ? 'en' : 'pt-BR'} aria-label={d.langSwitch.label}>
+      <a class="lang label" href={otherHref ?? d.langSwitch.otherHref} hreflang={locale === 'pt' ? 'en' : 'pt-BR'} aria-label={d.langSwitch.label}>
         <span class={locale === 'pt' ? 'on' : ''}>PT</span><span aria-hidden="true">|</span><span class={locale === 'en' ? 'on' : ''}>EN</span>
       </a>
-      <a href={CONTACT.ticketsUrl} target="_blank" rel="noopener" class="btn btn-solid hdr-cta">{d.nav.tickets}</a>
+      <a href={ticketsHref} class="btn btn-solid hdr-cta">{d.nav.tickets}</a>
     </div>
   </div>
 </header>

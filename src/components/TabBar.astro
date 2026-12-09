@@ -2,9 +2,12 @@
 // Barra de abas do celular (so aparece ate 860px). Vidro escuro fixo embaixo,
 // Ingressos em destaque no meio, e um indicador laranja que desliza ate a aba
 // da secao que esta na tela. Responde no toque (pointerdown), nao no soltar.
-import { t, CONTACT, type Locale } from '../i18n/dict';
-interface Props { locale: Locale }
-const d = t(Astro.props.locale).tab;
+import { t, type Locale } from '../i18n/dict';
+interface Props { locale: Locale; base?: string; current?: 'tickets' }
+// base: prefixo das secoes ('' na home). Ingressos abre a pagina de ingressos.
+const { locale, base = '', current } = Astro.props;
+const d = t(locale).tab;
+const ticketsHref = `${locale === 'pt' ? '/' : '/en/'}${t(locale).ticketsPage.path}`;
 const icons: Record<string, string> = {
   home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -20,16 +23,16 @@ const tabs = [
   { key: 'visit', href: '#como-chegar', label: d.visit },
 ];
 ---
-<nav class="tabbar" aria-label="Menu" data-tabbar>
+<nav class="tabbar" aria-label="Menu" data-tabbar data-spy={base ? undefined : ''}>
   <span class="tb-glow" aria-hidden="true" data-tb-glow></span>
   {tabs.map((tb) =>
     tb.key === 'tickets' ? (
-      <a class="tb-cta" href={CONTACT.ticketsUrl} target="_blank" rel="noopener">
+      <a class={current === 'tickets' ? 'tb-cta on' : 'tb-cta'} href={ticketsHref} aria-current={current === 'tickets' ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ticket} />
         <span>{d.tickets}</span>
       </a>
     ) : (
-      <a class="tb" href={tb.href} data-tab={tb.key}>
+      <a class="tb" href={base + tb.href} data-tab={tb.key}>
         <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[tb.key]} />
         <span>{tb.label}</span>
       </a>
@@ -71,9 +74,12 @@ const tabs = [
     light(found ? owner[found] ?? null : null);
   };
   let ticking = false;
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pick(); }); } }, { passive: true });
-  window.addEventListener('resize', () => { current = '__'; pick(); });
-  pick();
+  // fora da home (pagina de ingressos) nao ha secoes para acompanhar
+  if (bar.hasAttribute('data-spy')) window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pick(); }); } }, { passive: true });
+  if (bar.hasAttribute('data-spy')) {
+    window.addEventListener('resize', () => { current = '__'; pick(); });
+    pick();
+  }
   // toque: acende na hora (antes do scroll chegar), feedback no pointerdown
   tabs.forEach((a) => a.addEventListener('pointerdown', () => light(a.dataset.tab!)));
 </script>
