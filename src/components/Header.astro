@@ -1,0 +1,46 @@
+---
+import { t, type Locale } from '../i18n/dict';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const items = [
+  ['#a-casa', d.nav.about],
+  ['#agenda', d.nav.agenda],
+  ['#cardapio', d.nav.menu],
+  ['#casarao', d.nav.house],
+  ['#eventos', d.nav.private],
+  ['#como-chegar', d.nav.visit],
+];
+---
+<header class="hdr">
+  <div class="hdr-in">
+    <a href={locale === 'pt' ? '/' : '/en/'} class="hdr-logo" aria-label="DOCK">
+      <img src="/brand/logo-horizontal-branca.png" alt="D.O.C.K." width="150" height="36" />
+    </a>
+    <nav class="hdr-nav" aria-label="Menu">
+      {items.map(([href, label]) => <a href={href} class="label">{label}</a>)}
+    </nav>
+    <div class="hdr-right">
+      <a class="lang label" href={d.langSwitch.otherHref} hreflang={locale === 'pt' ? 'en' : 'pt-BR'} aria-label={d.langSwitch.label}>
+        <span class={locale === 'pt' ? 'on' : ''}>PT</span><span aria-hidden="true">|</span><span class={locale === 'en' ? 'on' : ''}>EN</span>
+      </a>
+      <a href="#agenda" class="btn btn-solid hdr-cta">{d.nav.tickets}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(18, 18, 18, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(224, 224, 224, 0.12); }
+  .hdr-in { max-width: var(--max); margin: 0 auto; padding: 12px var(--pad); display: flex; align-items: center; gap: 28px; }
+  .hdr-logo img { width: 150px; height: auto; }
+  .hdr-nav { display: flex; gap: 22px; margin-left: auto; }
+  .hdr-nav a { text-decoration: none; font-size: 13px; color: var(--gelo); opacity: 0.85; }
+  .hdr-nav a:hover { color: var(--laranja); opacity: 1; }
+  .hdr-right { display: flex; align-items: center; gap: 18px; }
+  .lang { display: inline-flex; gap: 6px; text-decoration: none; font-size: 13px; opacity: 0.7; }
+  .lang .on { color: var(--laranja); }
+  .lang:hover { opacity: 1; }
+  .hdr-cta { min-height: 40px; padding: 0 16px; font-size: 13px; }
+  @media (max-width: 1060px) { .hdr-nav { display: none; } .hdr-right { margin-left: auto; } }
+  @media (max-width: 420px) { .hdr-logo img { width: 116px; } .hdr-cta { padding: 0 12px; } }
+</style>

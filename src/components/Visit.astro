@@ -1,0 +1,78 @@
+---
+import { t, CONTACT, type Locale } from '../i18n/dict';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const v = d.visit;
+---
+<section id="como-chegar" class="section visit grain">
+  <div class="wrap">
+    <div class="eyebrow tech">{v.eyebrow}</div>
+    <h2 class="display section-title">{v.title}</h2>
+    <div class="grid">
+      <div class="cell">
+        <span class="tech accent">{v.address[1]}</span>
+        <p class="label big">{v.address[0]}</p>
+        <a class="btn btn-solid" href={CONTACT.mapsUrl} target="_blank" rel="noopener">{v.maps}</a>
+      </div>
+      <div class="cell">
+        <span class="tech accent">{v.hoursTitle}</span>
+        {v.hours.map((l) => <p class="label">{l}</p>)}
+      </div>
+      <div class="cell">
+        <span class="tech accent">{v.formatTitle}</span>
+        {v.format.map((l) => <p class="label">{l}</p>)}
+      </div>
+      <div class="cell">
+        <span class="tech accent">{v.ageTitle}</span>
+        <p>{v.age}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="ftr grain">
+  <div class="hazard band" aria-hidden="true"></div>
+  <div class="wrap ftr-in">
+    <img src="/brand/logo-block-branco.png" alt="D.O.C.K." width="96" height="88" class="ftr-logo" />
+    <div class="ftr-col">
+      <span class="tech accent">{d.footer.contact}</span>
+      <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener">WhatsApp {CONTACT.whatsappLabel}</a>
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+    </div>
+    <div class="ftr-col">
+      <span class="tech accent">{d.footer.follow}</span>
+      <a href={`https://www.instagram.com/${CONTACT.instagram}/`} target="_blank" rel="noopener">@{CONTACT.instagram}</a>
+    </div>
+    <div class="ftr-line">
+      <span class="label">RUA ITAJAI, 35<small>BLUMENAU - SC</small></span>
+      <hr class="rule" />
+      <span class="label">ZONE <b class="accent">B-01</b></span>
+    </div>
+    <p class="legal">{CONTACT.company} · CNPJ {CONTACT.cnpj} · © {new Date().getFullYear()} · {d.footer.rights}</p>
+  </div>
+</footer>
+
+<style>
+  .visit { background: #191919; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; }
+  .cell { background: var(--grafite); padding: 24px 22px 28px; display: flex; flex-direction: column; gap: 8px; }
+  .cell p { margin: 0; font-size: 17px; }
+  .cell .big { font-size: 19px; margin-bottom: 14px; }
+  .cell .btn { align-self: flex-start; margin-top: auto; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  .ftr { background: var(--preto); padding-bottom: 40px; }
+  .band { height: 18px; }
+  .ftr-in { display: grid; grid-template-columns: auto 1fr 1fr; gap: 34px 50px; padding-top: 56px; align-items: start; }
+  .ftr-logo { width: 96px; height: auto; }
+  .ftr-col { display: flex; flex-direction: column; gap: 8px; font-size: 18px; }
+  .ftr-col a { text-decoration: none; }
+  .ftr-col a:hover { color: var(--laranja); }
+  .ftr-line { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  .ftr-line small { display: block; font-size: 11px; opacity: .7; }
+  .ftr-line .rule { flex: 1; }
+  .legal { grid-column: 1 / -1; font-size: 13px; opacity: .55; margin: 0; }
+  @media (max-width: 700px) { .ftr-in { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import { t, type Locale } from '../i18n/dict';
+
+interface Props { locale: Locale; path?: string }
+const { locale, path = '' } = Astro.props;
+const d = t(locale);
+const site = 'https://dockbar.com.br';
+const ptUrl = `${site}/${path}`;
+const enUrl = `${site}/en/${path}`;
+const canonical = locale === 'pt' ? ptUrl : enUrl;
+---
+<!doctype html>
+<html lang={locale === 'pt' ? 'pt-BR' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{d.meta.title}</title>
+    <meta name="description" content={d.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={ptUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={ptUrl} />
+    <meta name="theme-color" content="#121212" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={d.meta.title} />
+    <meta property="og:description" content={d.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og.jpg`} />
+    <meta property="og:locale" content={locale === 'pt' ? 'pt_BR' : 'en_US'} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BarOrPub',
+      name: 'DOCK',
+      url: site,
+      image: `${site}/og.jpg`,
+      servesCuisine: 'Pizza',
+      address: { '@type': 'PostalAddress', streetAddress: 'Rua Itajaí, 35', addressLocality: 'Blumenau', addressRegion: 'SC', addressCountry: 'BR' },
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '05:00' }],
+      sameAs: ['https://www.instagram.com/dock.bnu/'],
+    })} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

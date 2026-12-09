@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Agenda from './Agenda.astro';
+import Menu from './Menu.astro';
+import House from './House.astro';
+import Private from './Private.astro';
+import Visit from './Visit.astro';
+import type { Locale } from '../i18n/dict';
+
+interface Props { locale: Locale; variant?: 'a' | 'b' | 'c' }
+const { locale, variant = 'b' } = Astro.props;
+---
+<Base locale={locale}>
+  <Header locale={locale} />
+  <main>
+    <Hero locale={locale} variant={variant} />
+    <About locale={locale} />
+    <Agenda locale={locale} />
+    <Menu locale={locale} />
+    <House locale={locale} />
+    <Private locale={locale} />
+  </main>
+  <Visit locale={locale} />
+</Base>

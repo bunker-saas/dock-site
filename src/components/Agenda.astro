@@ -1,0 +1,94 @@
+---
+import { t, CONTACT, type Locale } from '../i18n/dict';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const a = t(locale).agenda;
+const cfg = {
+  api: `${CONTACT.apiBase}/site/agenda`,
+  locale: locale === 'pt' ? 'pt-BR' : 'en-GB',
+  tickets: a.tickets,
+  age: a.age,
+  empty: a.empty,
+  error: a.error,
+};
+---
+<section id="agenda" class="section agenda grain">
+  <div class="wrap">
+    <div class="eyebrow tech">{a.eyebrow}</div>
+    <h2 class="display section-title">{a.title}</h2>
+    <div class="list" data-agenda-upcoming aria-live="polite">
+      <p class="status">{a.loading}</p>
+    </div>
+    <div class="past-wrap" data-agenda-past-wrap hidden>
+      <h3 class="label past-title">{a.pastTitle}</h3>
+      <div class="past" data-agenda-past></div>
+    </div>
+    <a class="btn btn-ghost insta" href={`https://www.instagram.com/${CONTACT.instagram}/`} target="_blank" rel="noopener">{a.instagramCta}</a>
+  </div>
+  <script type="application/json" data-agenda-cfg set:html={JSON.stringify(cfg)} />
+</section>
+
+<script>
+  type Ev = { id: string; name: string; startsAt: string; coverUrl: string | null; ticketUrl: string | null; ageRating: number | null };
+  const el = document.querySelector('[data-agenda-cfg]');
+  const cfg = JSON.parse(el?.textContent || '{}');
+  const up = document.querySelector<HTMLElement>('[data-agenda-upcoming]')!;
+  const pastWrap = document.querySelector<HTMLElement>('[data-agenda-past-wrap]')!;
+  const past = document.querySelector<HTMLElement>('[data-agenda-past]')!;
+  const tz = 'America/Sao_Paulo';
+  const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(cfg.locale, { timeZone: tz, ...o }).format(new Date(iso));
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  const card = (e: Ev) => {
+    const day = fmt(e.startsAt, { day: '2-digit' });
+    const month = fmt(e.startsAt, { month: 'short' }).replace('.', '').toUpperCase();
+    const wd = fmt(e.startsAt, { weekday: 'long' }).toUpperCase();
+    const time = fmt(e.startsAt, { hour: '2-digit', minute: '2-digit' });
+    const img = e.coverUrl ? `<img src="${esc(e.coverUrl)}" alt="${esc(e.name)}" loading="lazy" />` : '';
+    const btn = e.ticketUrl ? `<a class="btn btn-solid" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener">${esc(cfg.tickets)}</a>` : '';
+    const age = e.ageRating ? `<span class="age">${esc(cfg.age)}</span>` : '';
+    return `<article class="ev">
+      <div class="ev-img">${img}</div>
+      <div class="ev-date"><b>${day}</b><i></i><span>${month}</span></div>
+      <div class="ev-body"><span class="ev-meta">${wd} · ${time} ${age}</span><h3>${esc(e.name)}</h3>${btn}</div>
+    </article>`;
+  };
+
+  fetch(cfg.api, { credentials: 'omit' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((data: { upcoming: Ev[]; past: Ev[] }) => {
+      up.innerHTML = data.upcoming.length ? data.upcoming.map(card).join('') : `<p class="status">${esc(cfg.empty)}</p>`;
+      const withCover = data.past.filter((e) => e.coverUrl);
+      if (withCover.length) {
+        past.innerHTML = withCover.map((e) => `<figure><img src="${esc(e.coverUrl!)}" alt="${esc(e.name)}" loading="lazy" /><figcaption>${esc(e.name)} · ${fmt(e.startsAt, { day: '2-digit', month: '2-digit' })}</figcaption></figure>`).join('');
+        pastWrap.hidden = false;
+      }
+    })
+    .catch(() => { up.innerHTML = `<p class="status">${esc(cfg.error)}</p>`; });
+</script>
+
+<style>
+  .agenda { background: #191919; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 46px; }
+  .list :global(.status) { grid-column: 1 / -1; font-size: 19px; opacity: .8; margin: 0; }
+  .list :global(.ev) { position: relative; background: var(--grafite); display: flex; flex-direction: column; }
+  .list :global(.ev-img) { aspect-ratio: 16 / 9; background: var(--preto); overflow: hidden; }
+  .list :global(.ev-img img) { width: 100%; height: 100%; object-fit: cover; }
+  .list :global(.ev-date) { position: absolute; top: 12px; right: 12px; background: var(--preto); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--label); font-weight: 700; }
+  .list :global(.ev-date b) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; font-size: 28px; line-height: 1; }
+  .list :global(.ev-date i) { width: 22px; height: 3px; background: var(--laranja); }
+  .list :global(.ev-date span) { font-size: 12px; letter-spacing: .16em; }
+  .list :global(.ev-body) { padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .list :global(.ev-meta) { font-family: var(--tech); font-size: 11px; letter-spacing: .16em; color: var(--laranja); }
+  .list :global(.age) { color: var(--gelo); opacity: .7; margin-left: 6px; }
+  .list :global(h3) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; text-transform: uppercase; font-size: 22px; line-height: 1.15; margin: 0 0 6px; flex: 1; }
+  .list :global(.btn) { align-self: flex-start; }
+  .past-wrap { margin-top: 80px; }
+  .past-title { font-size: 15px; margin: 0 0 20px; opacity: .8; }
+  .past { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .past :global(figure) { margin: 0; }
+  .past :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: grayscale(.6); transition: filter .2s; }
+  .past :global(figure:hover img) { filter: none; }
+  .past :global(figcaption) { font-family: var(--label); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; opacity: .75; }
+  .insta { margin-top: 48px; }
+</style>

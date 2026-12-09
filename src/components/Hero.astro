@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import { t, type Locale } from '../i18n/dict';
+import arcos from '../assets/photos/arcos-chevron.jpg';
+import pista from '../assets/photos/pista-dock.jpg';
+import pizza from '../assets/photos/pizza.jpg';
+import fachada from '../assets/photos/fachada-golden.jpg';
+import rio from '../assets/photos/rio-skyline.jpg';
+
+interface Props { locale: Locale; variant: 'a' | 'b' | 'c' }
+const { locale, variant } = Astro.props;
+const h = t(locale).hero;
+---
+
+{variant === 'a' && (
+  <section class="hero-a grain">
+    <div class="hazard band" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="a-head">
+        <img src="/brand/logo-block-preto.png" alt="D.O.C.K." class="a-block" width="120" height="109" />
+        <dl class="a-doc">
+          <div><dt class="tech accent">{h.docLabel}</dt><dd class="label">{h.docValue}</dd></div>
+          <div><dt class="tech accent">{h.terminalLabel}</dt><dd class="label">{h.terminalValue}</dd></div>
+          <div><dt class="tech accent">{h.statusLabel}</dt><dd class="label">{h.statusValue}</dd></div>
+        </dl>
+      </div>
+      <hr class="rule" />
+      <div class="a-main">
+        <h1 class="display a-title">{h.title}</h1>
+        <div class="a-stamp label">PORT OF ENTRY<small>LIBERADO / CLEARED</small></div>
+      </div>
+      <p class="a-sub label">{h.sub}</p>
+      <div class="a-strip">
+        <Image src={arcos} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
+        <Image src={pista} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
+        <Image src={pizza} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
+      </div>
+      <div class="a-foot">
+        <span class="label">{h.days} · {h.hours}</span>
+        <span class="label">{h.listening} · {h.club}</span>
+        <div class="a-cta">
+          <a href="#agenda" class="btn btn-solid">{h.ctaAgenda}</a>
+          <a href="#como-chegar" class="btn btn-ghost-dark">{h.ctaVisit}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{variant === 'b' && (
+  <section class="hero-b grain">
+    <Image src={arcos} alt="" widths={[800, 1400, 2000]} sizes="100vw" class="b-bg duotone" loading="eager" />
+    <div class="b-scrim" aria-hidden="true"></div>
+    <div class="hazard-white b-stripes" aria-hidden="true"></div>
+    <div class="wrap b-in">
+      <div class="b-top">
+        <img src="/brand/logo-block-branco.png" alt="D.O.C.K." class="b-block" width="110" height="100" />
+        <div class="b-date label"><span>{h.days}</span><i></i><span>{h.hours}</span></div>
+      </div>
+      <div class="b-bottom">
+        <span class="plate">{h.kicker} · ZONE <b class="accent">B-01</b></span>
+        <h1 class="display b-title">{h.title}</h1>
+        <hr class="rule-orange" />
+        <p class="b-sub label">{h.sub}</p>
+        <div class="b-cta">
+          <a href="#agenda" class="btn btn-solid">{h.ctaAgenda}</a>
+          <a href="#como-chegar" class="btn btn-ghost">{h.ctaVisit}</a>
+        </div>
+        <div class="b-foot">
+          <span class="label">RUA ITAJAI, 35<small>BLUMENAU - SC</small></span>
+          <hr class="rule" />
+          <span class="label">ZONE <b class="accent">B-01</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{variant === 'c' && (
+  <section class="hero-c grain">
+    <div class="hazard-white c-stripes" aria-hidden="true"></div>
+    <div class="wrap c-in">
+      <div class="c-text">
+        <span class="tech c-kicker">{h.kicker}</span>
+        <img src="/brand/logo-horizontal-branca.png" alt="D.O.C.K." class="c-logo" width="560" height="134" />
+        <hr class="rule c-rule" />
+        <h1 class="c-title">{h.title}</h1>
+        <p class="c-sub">{h.sub}</p>
+        <div class="c-meta label"><span>{h.listening}</span><span>{h.club}</span><span>{h.days}</span></div>
+        <div class="c-cta">
+          <a href="#agenda" class="btn btn-solid-dark">{h.ctaAgenda}</a>
+          <a href="#como-chegar" class="btn btn-ghost">{h.ctaVisit}</a>
+        </div>
+        <span class="tech c-zone">ZONE <b class="accent">B-01</b></span>
+      </div>
+      <div class="c-photos">
+        <Image src={fachada} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 30vw" class="c-p1 duotone" loading="eager" />
+        <Image src={rio} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 26vw" class="c-p2 duotone" />
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* ---------- A: MANIFESTO (documento claro, como a carta) ---------- */
+  .hero-a { background: #ececea; color: var(--preto); padding-bottom: 56px; }
+  .hero-a .band { height: 22px; }
+  .a-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 26px 0 18px; }
+  .a-main { overflow: hidden; }
+  .a-block { width: clamp(64px, 6vw, 88px); height: auto; }
+  .a-doc { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 40px; margin: 0; text-align: right; }
+  .a-doc dt { font-size: 10px; }
+  .a-doc dd { margin: 2px 0 0; font-size: 14px; }
+  .a-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; padding-top: 28px; }
+  .a-title { font-size: clamp(34px, 5.6vw, 84px); max-width: 14ch; }
+  .a-stamp { flex: none; border: 3px solid var(--laranja); color: var(--laranja); padding: 10px 18px; transform: rotate(-6deg); font-size: 18px; margin-right: 10px; display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
+  .a-stamp small { font-size: 10px; letter-spacing: 0.2em; }
+  .a-sub { font-size: clamp(15px, 1.6vw, 20px); margin: 22px 0 36px; max-width: 46ch; }
+  .a-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .a-strip :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .a-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 34px; margin-top: 30px; font-size: 15px; }
+  .a-cta { margin-left: auto; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-ghost-dark { color: var(--preto); }
+  .btn-ghost-dark:hover { background: var(--preto); color: var(--gelo); border-color: var(--preto); }
+  @media (max-width: 760px) {
+    .a-doc { grid-template-columns: 1fr; gap: 6px; }
+    .a-main { flex-direction: column; align-items: flex-start; }
+    .a-strip { grid-template-columns: 1fr 1fr; }
+    .a-strip :global(img:last-child) { display: none; }
+    .a-cta { margin-left: 0; }
+  }
+
+  /* ---------- B: PORAO (foto full-bleed dos arcos) ---------- */
+  .hero-b { min-height: calc(100svh - 64px); display: flex; overflow: hidden; color: var(--gelo); }
+  .b-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: grayscale(.45) sepia(.15) brightness(1.15) contrast(1.05); }
+  .b-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(18,18,18,.55) 0%, rgba(18,18,18,.15) 30%, rgba(18,18,18,.75) 62%, #121212 100%); }
+  .b-stripes { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(18px, 3vw, 44px); z-index: 2; opacity: .9; }
+  .b-in { position: relative; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; padding-top: 34px; padding-bottom: 34px; }
+  .b-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .b-block { width: clamp(72px, 8vw, 110px); height: auto; }
+  .b-date { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 15px; }
+  .b-date i { width: 34px; height: 4px; background: var(--laranja); }
+  .b-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 14vh; }
+  .b-bottom .b-foot { align-self: stretch; }
+  .b-title { font-size: clamp(34px, 5.4vw, 80px); max-width: 15ch; color: var(--branco); }
+  .b-sub { font-size: clamp(15px, 1.6vw, 20px); max-width: 44ch; margin: 0; }
+  .b-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .b-foot { display: flex; align-items: center; gap: 22px; margin-top: 18px; font-size: 15px; }
+  .b-foot small { display: block; font-size: 11px; opacity: .7; }
+  .b-foot .rule { flex: 1; }
+
+  /* ---------- C: PLACA (verde oliva, lockup institucional) ---------- */
+  .hero-c { background: linear-gradient(160deg, #4c6414 0%, #6c8c2c 100%); color: var(--branco); overflow: hidden; }
+  .c-stripes { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(20px, 3.2vw, 48px); z-index: 2; }
+  .c-in { position: relative; z-index: 4; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; min-height: calc(100svh - 64px); padding-top: 48px; padding-bottom: 48px; }
+  .c-kicker { font-size: 14px; }
+  .c-logo { width: min(560px, 100%); height: auto; margin: 22px 0 26px; }
+  .c-rule { opacity: .6; }
+  .c-title { font-family: var(--body); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 4.4vw, 62px); line-height: 1.05; margin: 26px 0 14px; max-width: 16ch; }
+  .c-sub { font-family: var(--body); font-weight: 600; text-transform: uppercase; font-size: clamp(16px, 1.6vw, 21px); margin: 0 0 24px; max-width: 40ch; opacity: .92; }
+  .c-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14px; margin-bottom: 28px; }
+  .c-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-solid-dark { background: var(--preto); border-color: var(--preto); color: var(--branco); }
+  .btn-solid-dark:hover { background: var(--laranja); border-color: var(--laranja); color: var(--preto); }
+  .c-zone { display: block; margin-top: 34px; font-size: 14px; }
+  .c-photos { position: relative; height: min(76vh, 680px); }
+  .c-photos :global(img) { position: absolute; object-fit: cover; border: 6px solid var(--branco); }
+  .c-p1 { right: 0; top: 0; width: 72%; height: 78%; }
+  .c-p2 { left: 0; bottom: 0; width: 64%; height: 42%; }
+  @media (max-width: 900px) {
+    .c-in { grid-template-columns: 1fr; }
+    .c-photos { height: 460px; }
+  }
+</style>

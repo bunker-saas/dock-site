@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import { t, type Locale } from '../i18n/dict';
+import { AUTORAIS, DRINKS, SEM_ALCOOL, DOSES, CERVEJAS, PIZZAS } from '../data/menu';
+import pizza from '../assets/photos/pizza.jpg';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale).menu;
+const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en);
+---
+<section id="cardapio" class="section menu grain">
+  <div class="hazard band" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="eyebrow tech">{m.eyebrow}</div>
+    <h2 class="display section-title">{m.title}</h2>
+    <p class="lead">{m.lead}</p>
+
+    <div class="cols">
+      <div>
+        <h3 class="sec label"><span>{m.sections.autorais}</span></h3>
+        <ul class="items">
+          {AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
+        </ul>
+        <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
+        <ul class="items">
+          {DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
+        </ul>
+        <h3 class="sec label"><span>{m.sections.semAlcool}</span></h3>
+        <ul class="items">
+          {SEM_ALCOOL.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
+        </ul>
+      </div>
+      <div>
+        <div class="pizza">
+          <Image src={pizza} alt="" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 45vw" class="duotone" />
+          <div class="pizza-body">
+            <span class="tech accent">{m.pizzaNote}</span>
+            <h3 class="display pizza-title">{m.pizzaTitle}</h3>
+            <ul class="flavors label">{PIZZAS.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </div>
+        <h3 class="sec label"><span>{m.sections.doses}</span></h3>
+        <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
+        <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
+        <ul class="items compact">{CERVEJAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
+        <h3 class="sec label"><span>{m.sections.soft}</span></h3>
+        <p class="note">{m.softText}</p>
+        <h3 class="sec label"><span>{m.sections.combos}</span></h3>
+        <p class="note">{m.combosText}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .menu { background: #ececea; color: var(--preto); padding-top: 0; }
+  .band { height: 22px; margin-bottom: clamp(72px, 10vw, 140px); }
+  .lead { font-size: clamp(18px, 1.8vw, 22px); max-width: 52ch; margin: 22px 0 50px; }
+  .cols { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: start; }
+  .sec { display: flex; align-items: center; gap: 10px; background: #dcdcda; padding: 8px 12px; font-size: 15px; margin: 36px 0 6px; }
+  .sec::before { content: ''; width: 5px; height: 18px; background: var(--laranja); }
+  .items { list-style: none; padding: 0; margin: 0; }
+  .items li { display: flex; flex-direction: column; padding: 12px 4px; border-bottom: 1px solid rgba(18,18,18,.15); }
+  .items b { font-family: var(--label); font-weight: 700; font-size: 18px; letter-spacing: .06em; }
+  .items small { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: #4a4a4a; }
+  .items.compact li { padding: 10px 4px; }
+  .note { font-size: 17px; margin: 10px 4px 0; }
+  .pizza { background: var(--preto); color: var(--gelo); }
+  .pizza :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .pizza-body { padding: 22px 22px 26px; }
+  .pizza-title { font-size: clamp(22px, 2.4vw, 30px); margin: 8px 0 16px; }
+  .flavors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 15px; }
+  .flavors li::before { content: '/// '; color: var(--laranja); }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+</style>

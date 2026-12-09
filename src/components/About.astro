@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import { t, type Locale } from '../i18n/dict';
+import abajur from '../assets/photos/lounge-pedra.jpg';
+import pizza from '../assets/photos/pizza.jpg';
+import drinks from '../assets/photos/drinks.jpg';
+import pista from '../assets/photos/pista.jpg';
+interface Props { locale: Locale }
+const a = t(Astro.props.locale).about;
+const photos = [abajur, pizza, drinks, pista];
+---
+<section id="a-casa" class="section about grain">
+  <div class="wrap">
+    <div class="eyebrow tech">{a.eyebrow}</div>
+    <h2 class="display section-title">{a.title}</h2>
+    <p class="lead">{a.lead}</p>
+    <div class="grid">
+      {a.blocks.map((b, i) => (
+        <article class="card">
+          <Image src={photos[i]} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 25vw" class="duotone" />
+          <div class="card-body">
+            <span class="tech accent">{b.code}</span>
+            <h3 class="display card-title">{b.title}</h3>
+            <p>{b.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="tagline tech">{a.tagline}</p>
+  </div>
+</section>
+
+<style>
+  .about { background: var(--preto); }
+  .lead { font-size: clamp(18px, 1.8vw, 23px); max-width: 52ch; margin: 26px 0 54px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card { background: var(--grafite); }
+  .card :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .card-body { padding: 20px 18px 24px; }
+  .card-title { font-size: 21px; margin: 8px 0 10px; }
+  .card p { margin: 0; font-size: 17px; line-height: 1.45; }
+  .tagline { margin-top: 54px; font-size: 13px; opacity: .8; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>
