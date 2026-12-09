@@ -50,7 +50,7 @@ const pt = {
       'Um lugar agradável para escutar música, comer bem e conhecer pessoas. O som é o protagonista: primeiro para ouvir, depois para dançar.',
     blocks: [
       { code: '20H', title: 'Listening bar', text: 'Inspirado nos listening bars japoneses. Som cuidado, volume para conversa, discos escolhidos a dedo.' },
-      { code: 'FORNO', title: 'Pizza', text: 'Massa de fermentação natural, saindo do forno a noite toda.' },
+      { code: 'FORNO', title: 'Pizza', text: 'Massa de fermentação natural, saindo do forno às sextas e sábados, das 20h à meia-noite.' },
       { code: 'BAR', title: 'Drinks', text: 'Carta autoral e clássicos no ritmo da casa.' },
       { code: '22H', title: 'A pista', text: 'Depois, a pista. DJs residentes e convidados até o fim da noite.' },
     ],
@@ -65,6 +65,13 @@ const pt = {
     tickets: 'Ingressos',
     age: '+18',
     pastTitle: 'Já passou por aqui',
+    pastHint: 'Toque no flyer para ver grande.',
+    stampsTitle: 'Carimbos no passaporte',
+    stampsLead: 'De onde vieram os artistas que já tocaram na cabine da DOCK.',
+    stampsCount: 'países na cabine',
+    close: 'Fechar',
+    prev: 'Anterior',
+    next: 'Próximo',
     instagramCta: 'Seguir @dock.bnu',
   },
   menu: {
@@ -87,7 +94,7 @@ const pt = {
     heroNote: 'Drinks com as sodas artesanais da Pabs. Todos também sem álcool.',
     combosText: 'Garrafa sozinha, com 5 refrigerantes ou com 5 Red Bull. Troque o Red Bull do combo por Soda Pabs: Pitanga, Amora, Penicillin ou Ginger Ale.',
     softText: 'Água com e sem gás, refrigerante, Soda Pabs e Red Bull (tradicional, zero e tropical).',
-    pizzaLead: 'Massa de longa fermentação natural e molho de tomate artesanal.',
+    pizzaLead: 'Massa de longa fermentação natural e molho de tomate artesanal. Sexta e sábado, das 20h à meia-noite.',
   },
   house: {
     eyebrow: 'REG. 04 · O CASARÃO',
@@ -164,7 +171,7 @@ const en: Dict = {
       'A good place to listen to music, eat well and meet people. Sound comes first: first to listen, then to dance.',
     blocks: [
       { code: '8 PM', title: 'Listening bar', text: 'Inspired by Japanese listening bars. Careful sound, volume for conversation, records picked by hand.' },
-      { code: 'OVEN', title: 'Pizza', text: 'Natural-leaven dough, out of the oven all night long.' },
+      { code: 'OVEN', title: 'Pizza', text: 'Natural-leaven dough, out of the oven on Fridays and Saturdays, 8 pm to midnight.' },
       { code: 'BAR', title: 'Drinks', text: 'Signature drinks and classics at the pace of the house.' },
       { code: '10 PM', title: 'The floor', text: 'Then, the dance floor. Resident and guest DJs until the end of the night.' },
     ],
@@ -179,6 +186,13 @@ const en: Dict = {
     tickets: 'Tickets',
     age: '18+',
     pastTitle: 'Already passed through',
+    pastHint: 'Tap a flyer to see it full size.',
+    stampsTitle: 'Passport stamps',
+    stampsLead: 'Where the artists who played the DOCK booth came from.',
+    stampsCount: 'countries in the booth',
+    close: 'Close',
+    prev: 'Previous',
+    next: 'Next',
     instagramCta: 'Follow @dock.bnu',
   },
   menu: {
@@ -201,7 +215,7 @@ const en: Dict = {
     heroNote: 'Drinks made with Pabs craft sodas. All of them also alcohol-free.',
     combosText: 'Bottle on its own, with 5 soft drinks or with 5 Red Bull. Swap the combo Red Bull for Pabs Soda: Pitanga, Blackberry, Penicillin or Ginger Ale.',
     softText: 'Still and sparkling water, soft drinks, Pabs Soda and Red Bull (regular, zero and tropical).',
-    pizzaLead: 'Long natural-leaven dough and house-made tomato sauce.',
+    pizzaLead: 'Long natural-leaven dough and house-made tomato sauce. Friday and Saturday, 8 pm to midnight.',
   },
   house: {
     eyebrow: 'REG. 04 · THE BUILDING',

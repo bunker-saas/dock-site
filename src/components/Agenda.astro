@@ -1,8 +1,19 @@
 ---
 import { t, CONTACT, type Locale } from '../i18n/dict';
+import { STAMPS } from '../data/passaporte';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const a = t(locale).agenda;
+const stamps = STAMPS.map((s) => ({
+  date: s.date,
+  artist: s.artist,
+  code: s.code,
+  country: s.country[locale],
+  from: s.from?.[locale] ?? null,
+  note: s.note[locale],
+}));
+const countries = new Set(stamps.map((s) => s.code)).size;
+const dateFmt = new Intl.DateTimeFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' });
 const cfg = {
   api: `${CONTACT.apiBase}/site/agenda`,
   locale: locale === 'pt' ? 'pt-BR' : 'en-GB',
@@ -10,6 +21,7 @@ const cfg = {
   age: a.age,
   empty: a.empty,
   error: a.error,
+  stamps,
 };
 ---
 <section id="agenda" class="section agenda grain">
@@ -20,16 +32,58 @@ const cfg = {
       <p class="status">{a.loading}</p>
     </div>
     <div class="past-wrap" data-agenda-past-wrap hidden>
-      <h3 class="label past-title">{a.pastTitle}</h3>
+      <div class="past-head">
+        <h3 class="label past-title">{a.pastTitle}</h3>
+        <span class="tech past-hint">{a.pastHint}</span>
+      </div>
       <div class="past" data-agenda-past></div>
     </div>
+
+    <div class="stamps-wrap">
+      <div class="stamps-head">
+        <div>
+          <h3 class="label stamps-title">{a.stampsTitle}</h3>
+          <p class="stamps-lead">{a.stampsLead}</p>
+        </div>
+        <div class="stamps-count"><b class="display">{countries}</b><span class="tech">{a.stampsCount}</span></div>
+      </div>
+      <ul class="stamps">
+        {stamps.map((s, i) => (
+          <li class="stamp" style={`--r:${[-3, 2, -1.5, 3, -2][i % 5]}deg`} data-stamp-date={s.date}>
+            <span class="tech st-top">PORT OF ENTRY · {dateFmt.format(new Date(s.date))}</span>
+            <b class="display st-code">{s.code}</b>
+            <span class="label st-country">{s.country}{s.from ? ` · ${s.from}` : ''}</span>
+            <span class="st-artist">{s.artist}</span>
+            <span class="st-note">{s.note}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
     <a class="btn btn-ghost insta" href={`https://www.instagram.com/${CONTACT.instagram}/`} target="_blank" rel="noopener">{a.instagramCta}</a>
   </div>
+
+  <dialog class="lightbox" data-lightbox aria-label={a.pastTitle}>
+    <button type="button" class="lb-close" data-lb-close aria-label={a.close}>✕</button>
+    <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label={a.prev}>‹</button>
+    <figure class="lb-fig">
+      <img data-lb-img alt="" />
+      <figcaption>
+        <span class="tech lb-date" data-lb-date></span>
+        <b class="display lb-name" data-lb-name></b>
+        <span class="lb-stamps" data-lb-stamps></span>
+        <a class="btn btn-solid lb-buy" data-lb-buy target="_blank" rel="noopener" hidden>{a.tickets}</a>
+      </figcaption>
+    </figure>
+    <button type="button" class="lb-nav lb-next" data-lb-next aria-label={a.next}>›</button>
+  </dialog>
+
   <script type="application/json" data-agenda-cfg set:html={JSON.stringify(cfg)} />
 </section>
 
 <script>
   type Ev = { id: string; name: string; startsAt: string; coverUrl: string | null; ticketUrl: string | null; ageRating: number | null };
+  type St = { date: string; artist: string; code: string; country: string; from: string | null; note: string };
   const el = document.querySelector('[data-agenda-cfg]');
   const cfg = JSON.parse(el?.textContent || '{}');
   const up = document.querySelector<HTMLElement>('[data-agenda-upcoming]')!;
@@ -38,13 +92,19 @@ const cfg = {
   const tz = 'America/Sao_Paulo';
   const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(cfg.locale, { timeZone: tz, ...o }).format(new Date(iso));
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const dayOf = (iso: string) => fmt(iso, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-');
+  const stampsOn = (iso: string): St[] => (cfg.stamps as St[]).filter((s) => s.date === dayOf(iso));
 
-  const card = (e: Ev) => {
+  // Lista que o flyer ampliado percorre: proximas noites e depois as que passaram.
+  let gallery: Ev[] = [];
+  let at = 0;
+
+  const card = (e: Ev, i: number) => {
     const day = fmt(e.startsAt, { day: '2-digit' });
     const month = fmt(e.startsAt, { month: 'short' }).replace('.', '').toUpperCase();
     const wd = fmt(e.startsAt, { weekday: 'long' }).toUpperCase();
     const time = fmt(e.startsAt, { hour: '2-digit', minute: '2-digit' });
-    const img = e.coverUrl ? `<img src="${esc(e.coverUrl)}" alt="${esc(e.name)}" loading="lazy" />` : '';
+    const img = e.coverUrl ? `<button type="button" class="ev-open" data-open="${i}" aria-label="${esc(e.name)}"><img src="${esc(e.coverUrl)}" alt="${esc(e.name)}" loading="lazy" /></button>` : '';
     const btn = e.ticketUrl ? `<a class="btn btn-solid" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener">${esc(cfg.tickets)}</a>` : '';
     const age = e.ageRating ? `<span class="age">${esc(cfg.age)}</span>` : '';
     return `<article class="ev">
@@ -54,13 +114,74 @@ const cfg = {
     </article>`;
   };
 
+  const pastItem = (e: Ev, i: number) => {
+    const flags = stampsOn(e.startsAt).map((s) => `<span class="pf-flag">${esc(s.code)}</span>`).join('');
+    return `<button type="button" class="pf" data-open="${i}">
+      <span class="pf-img"><img src="${esc(e.coverUrl!)}" alt="${esc(e.name)}" loading="lazy" />${flags ? `<span class="pf-flags">${flags}</span>` : ''}</span>
+      <span class="pf-cap">${esc(e.name)} · ${fmt(e.startsAt, { day: '2-digit', month: '2-digit' })}</span>
+    </button>`;
+  };
+
+  // ---------- flyer ampliado ----------
+  const lb = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+  const lbImg = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+  const lbName = lb.querySelector<HTMLElement>('[data-lb-name]')!;
+  const lbDate = lb.querySelector<HTMLElement>('[data-lb-date]')!;
+  const lbStamps = lb.querySelector<HTMLElement>('[data-lb-stamps]')!;
+  const lbBuy = lb.querySelector<HTMLAnchorElement>('[data-lb-buy]')!;
+
+  function show(i: number) {
+    if (!gallery.length) return;
+    at = (i + gallery.length) % gallery.length;
+    const e = gallery[at];
+    lbImg.src = e.coverUrl!;
+    lbImg.alt = e.name;
+    lbName.textContent = e.name;
+    lbDate.textContent = fmt(e.startsAt, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+    lbStamps.innerHTML = stampsOn(e.startsAt)
+      .map((s) => `<span class="lb-stamp"><b>${esc(s.code)}</b>${esc(s.artist)} · ${esc(s.country)}${s.from ? ` · ${esc(s.from)}` : ''}</span>`)
+      .join('');
+    lbBuy.hidden = !e.ticketUrl;
+    if (e.ticketUrl) lbBuy.href = e.ticketUrl;
+    // pre-carrega os vizinhos para a seta nao piscar
+    [at - 1, at + 1].forEach((j) => { const n = gallery[(j + gallery.length) % gallery.length]; if (n?.coverUrl) new Image().src = n.coverUrl; });
+  }
+  function open(i: number) {
+    show(i);
+    if (!lb.open) lb.showModal();
+    document.documentElement.classList.add('lb-lock');
+  }
+  lb.addEventListener('close', () => document.documentElement.classList.remove('lb-lock'));
+  lb.querySelector('[data-lb-close]')!.addEventListener('click', () => lb.close());
+  lb.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(at - 1));
+  lb.querySelector('[data-lb-next]')!.addEventListener('click', () => show(at + 1));
+  lb.addEventListener('click', (ev) => { if (ev.target === lb) lb.close(); });
+  lb.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') show(at - 1);
+    if (ev.key === 'ArrowRight') show(at + 1);
+  });
+  let x0 = 0;
+  lb.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (ev) => {
+    const dx = ev.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+  });
+  document.querySelector('#agenda')!.addEventListener('click', (ev) => {
+    const b = (ev.target as Element).closest<HTMLElement>('[data-open]');
+    if (b) open(Number(b.dataset.open));
+  });
+
   fetch(cfg.api, { credentials: 'omit' })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((data: { upcoming: Ev[]; past: Ev[] }) => {
-      up.innerHTML = data.upcoming.length ? data.upcoming.map(card).join('') : `<p class="status">${esc(cfg.empty)}</p>`;
-      const withCover = data.past.filter((e) => e.coverUrl);
-      if (withCover.length) {
-        past.innerHTML = withCover.map((e) => `<figure><img src="${esc(e.coverUrl!)}" alt="${esc(e.name)}" loading="lazy" /><figcaption>${esc(e.name)} · ${fmt(e.startsAt, { day: '2-digit', month: '2-digit' })}</figcaption></figure>`).join('');
+      const upCovers = data.upcoming.filter((e) => e.coverUrl);
+      const pastCovers = data.past.filter((e) => e.coverUrl);
+      gallery = [...upCovers, ...pastCovers];
+      up.innerHTML = data.upcoming.length
+        ? data.upcoming.map((e) => card(e, upCovers.indexOf(e))).join('')
+        : `<p class="status">${esc(cfg.empty)}</p>`;
+      if (pastCovers.length) {
+        past.innerHTML = pastCovers.map((e, i) => pastItem(e, upCovers.length + i)).join('');
         pastWrap.hidden = false;
       }
     })
@@ -73,8 +194,11 @@ const cfg = {
   .list :global(.status) { grid-column: 1 / -1; font-size: 19px; opacity: .8; margin: 0; }
   .list :global(.ev) { position: relative; background: var(--grafite); display: flex; flex-direction: column; }
   .list :global(.ev-img) { aspect-ratio: 16 / 9; background: var(--preto); overflow: hidden; }
-  .list :global(.ev-img img) { width: 100%; height: 100%; object-fit: cover; }
-  .list :global(.ev-date) { position: absolute; top: 12px; right: 12px; background: var(--preto); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--label); font-weight: 700; }
+  .list :global(.ev-open) { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+  .list :global(.ev-img img) { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .list :global(.ev-open:hover img), .list :global(.ev-open:focus-visible img) { transform: scale(1.04); }
+  .list :global(.ev-open:focus-visible) { outline: 2px solid var(--laranja); outline-offset: -2px; }
+  .list :global(.ev-date) { position: absolute; top: 12px; right: 12px; background: var(--preto); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--label); font-weight: 700; pointer-events: none; }
   .list :global(.ev-date b) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; font-size: 28px; line-height: 1; }
   .list :global(.ev-date i) { width: 22px; height: 3px; background: var(--laranja); }
   .list :global(.ev-date span) { font-size: 12px; letter-spacing: .16em; }
@@ -83,12 +207,76 @@ const cfg = {
   .list :global(.age) { color: var(--gelo); opacity: .7; margin-left: 6px; }
   .list :global(h3) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; text-transform: uppercase; font-size: 22px; line-height: 1.15; margin: 0 0 6px; flex: 1; }
   .list :global(.btn) { align-self: flex-start; }
+
   .past-wrap { margin-top: 80px; }
-  .past-title { font-size: 15px; margin: 0 0 20px; opacity: .8; }
-  .past { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .past :global(figure) { margin: 0; }
-  .past :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: grayscale(.6); transition: filter .2s; }
-  .past :global(figure:hover img) { filter: none; }
-  .past :global(figcaption) { font-family: var(--label); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; opacity: .75; }
-  .insta { margin-top: 48px; }
+  .past-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin: 0 0 20px; }
+  .past-title { font-size: 15px; margin: 0; opacity: .8; }
+  .past-hint { font-size: 11px; opacity: .5; }
+  .past { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .past :global(.pf) { all: unset; cursor: zoom-in; display: flex; flex-direction: column; }
+  .past :global(.pf-img) { position: relative; display: block; overflow: hidden; background: var(--preto); }
+  .past :global(.pf-img img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(.55); transition: filter .25s, transform .35s ease; }
+  .past :global(.pf:hover img), .past :global(.pf:focus-visible img) { filter: none; transform: scale(1.03); }
+  .past :global(.pf:focus-visible .pf-img) { outline: 2px solid var(--laranja); }
+  .past :global(.pf-flags) { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; }
+  .past :global(.pf-flag) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; font-size: 13px; background: var(--laranja); color: var(--preto); padding: 3px 6px; }
+  .past :global(.pf-cap) { font-family: var(--label); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; opacity: .75; line-height: 1.35; }
+
+  .stamps-wrap { margin-top: 90px; border-top: 1px solid rgba(224,224,224,.14); padding-top: 46px; }
+  .stamps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
+  .stamps-title { font-size: 15px; margin: 0; opacity: .8; }
+  .stamps-lead { margin: 10px 0 0; font-size: 18px; max-width: 46ch; }
+  .stamps-count { display: flex; align-items: baseline; gap: 12px; }
+  .stamps-count b { font-size: clamp(54px, 7vw, 92px); line-height: .9; color: var(--laranja); }
+  .stamps-count span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  .stamps { list-style: none; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
+  .stamp { border: 3px solid var(--laranja); color: var(--gelo); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; transform: rotate(var(--r)); background: rgba(255, 97, 0, .04); transition: transform .25s ease; }
+  .stamp:hover { transform: rotate(0deg) scale(1.03); }
+  .st-top { font-size: 10px; letter-spacing: .14em; color: var(--laranja); }
+  .st-code { font-size: 54px; line-height: 1; color: var(--laranja); margin: 4px 0 2px; }
+  .st-country { font-size: 14px; }
+  .st-artist { font-family: var(--display); font-variation-settings: 'wdth' 130, 'wght' 800; text-transform: uppercase; font-size: 17px; margin-top: 8px; }
+  .st-note { font-size: 14px; opacity: .72; line-height: 1.35; }
+
+  .insta { margin-top: 56px; }
+  @media (max-width: 560px) {
+    .stamps { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stamp { padding: 10px 10px 12px; }
+    .st-top { font-size: 8.5px; }
+    .st-code { font-size: 38px; }
+    .st-country { font-size: 12px; }
+    .st-artist { font-size: 14px; }
+    .st-note { font-size: 12.5px; }
+  }
+
+  /* ---------- flyer ampliado ---------- */
+  .lightbox { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100dvh; color: var(--gelo); }
+  .lightbox::backdrop { background: rgba(10, 10, 10, .93); backdrop-filter: blur(4px); }
+  .lightbox[open] { display: flex; align-items: center; justify-content: center; gap: 12px; animation: lb-in .22s ease; }
+  @keyframes lb-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+  .lb-fig { margin: 0; display: flex; gap: 28px; align-items: center; max-height: 92dvh; }
+  .lb-fig img { display: block; max-height: 88dvh; max-width: min(62vw, 720px); width: auto; height: auto; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .lb-fig figcaption { width: 280px; display: flex; flex-direction: column; gap: 12px; }
+  .lb-date { font-size: 11px; letter-spacing: .16em; color: var(--laranja); }
+  .lb-name { font-size: 26px; line-height: 1.1; text-transform: uppercase; }
+  .lb-stamps { display: flex; flex-direction: column; gap: 8px; }
+  .lb-stamps :global(.lb-stamp) { border: 2px solid var(--laranja); padding: 8px 10px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .lb-stamps :global(.lb-stamp b) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; color: var(--laranja); font-size: 20px; }
+  .lb-buy { align-self: flex-start; }
+  .lb-buy[hidden] { display: none; }
+  .lb-close, .lb-nav { all: unset; cursor: pointer; color: var(--gelo); font-family: var(--label); display: grid; place-items: center; }
+  .lb-close { position: fixed; top: 18px; right: 22px; width: 46px; height: 46px; font-size: 22px; border: 1px solid rgba(224,224,224,.3); }
+  .lb-nav { width: 54px; height: 54px; font-size: 44px; line-height: 1; flex: none; }
+  .lb-close:hover, .lb-nav:hover, .lb-close:focus-visible, .lb-nav:focus-visible { color: var(--laranja); border-color: var(--laranja); }
+  :global(html.lb-lock) { overflow: hidden; }
+  @media (max-width: 860px) {
+    .lightbox[open] { flex-direction: column; gap: 0; }
+    .lb-fig { flex-direction: column; gap: 14px; padding: 64px 16px 10px; max-height: none; }
+    .lb-fig img { max-width: 92vw; max-height: 64dvh; }
+    .lb-fig figcaption { width: 92vw; gap: 8px; }
+    .lb-name { font-size: 20px; }
+    .lb-nav { position: fixed; bottom: 14px; width: 54px; height: 46px; font-size: 36px; border: 1px solid rgba(224,224,224,.3); background: rgba(18,18,18,.8); }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+  }
 </style>
