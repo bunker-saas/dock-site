@@ -1,5 +1,5 @@
 ---
-import { t, type Locale } from '../i18n/dict';
+import { t, CONTACT, type Locale } from '../i18n/dict';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const d = t(locale);
@@ -24,7 +24,7 @@ const items = [
       <a class="lang label" href={d.langSwitch.otherHref} hreflang={locale === 'pt' ? 'en' : 'pt-BR'} aria-label={d.langSwitch.label}>
         <span class={locale === 'pt' ? 'on' : ''}>PT</span><span aria-hidden="true">|</span><span class={locale === 'en' ? 'on' : ''}>EN</span>
       </a>
-      <a href="#agenda" class="btn btn-solid hdr-cta">{d.nav.tickets}</a>
+      <a href={CONTACT.ticketsUrl} target="_blank" rel="noopener" class="btn btn-solid hdr-cta">{d.nav.tickets}</a>
     </div>
   </div>
 </header>

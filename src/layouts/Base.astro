@@ -37,11 +37,47 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
       image: `${site}/og.jpg`,
       servesCuisine: 'Pizza',
       address: { '@type': 'PostalAddress', streetAddress: 'Rua Itajaí, 35', addressLocality: 'Blumenau', addressRegion: 'SC', addressCountry: 'BR' },
-      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '05:00' }],
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Friday', 'Saturday'], opens: '20:00', closes: '05:00' }],
       sameAs: ['https://www.instagram.com/dock.bnu/'],
     })} />
   </head>
   <body>
     <slot />
+    <script>
+      // Rolagem suave dos links internos (menu, botoes do topo). Feita aqui e nao
+      // so com `scroll-behavior: smooth` porque o navegador ignora o CSS quando o
+      // sistema esta com animacoes desligadas, e o pulo seco fica ruim de ler.
+      // Desconta a altura do cabecalho fixo.
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      let raf = 0;
+      function glide(to: number) {
+        cancelAnimationFrame(raf);
+        const from = window.scrollY;
+        const dist = to - from;
+        const dur = Math.min(1100, Math.max(450, Math.abs(dist) * 0.35));
+        const t0 = performance.now();
+        const step = (now: number) => {
+          const p = Math.min(1, (now - t0) / dur);
+          window.scrollTo(0, from + dist * ease(p));
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      }
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = (e.target as Element).closest('a[href^="#"]') as HTMLAnchorElement | null;
+        if (!a) return;
+        const id = decodeURIComponent(a.getAttribute('href')!.slice(1));
+        const el = id ? document.getElementById(id) : document.body;
+        if (!el) return;
+        e.preventDefault();
+        const hdr = document.querySelector('.hdr') as HTMLElement | null;
+        const off = hdr ? hdr.getBoundingClientRect().height : 0;
+        glide(Math.max(0, el.getBoundingClientRect().top + window.scrollY - off));
+        history.pushState(null, '', id ? `#${id}` : location.pathname);
+        document.dispatchEvent(new CustomEvent('dock:navigate'));
+      });
+      ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => cancelAnimationFrame(raf), { passive: true }));
+    </script>
   </body>
 </html>

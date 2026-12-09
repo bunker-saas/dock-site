@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import { t, type Locale } from '../i18n/dict';
-import arcos from '../assets/photos/arcos-chevron.jpg';
-import pista from '../assets/photos/pista-dock.jpg';
-import pizza from '../assets/photos/pizza.jpg';
+import luz from '../assets/photos/hero-luz.jpg';
+import listening from '../assets/photos/listening.jpg';
+import pista from '../assets/photos/pista-cheia.jpg';
+import pizza from '../assets/photos/pizza-corte.jpg';
 import fachada from '../assets/photos/fachada-golden.jpg';
 import rio from '../assets/photos/rio-skyline.jpg';
 
@@ -31,9 +32,9 @@ const h = t(locale).hero;
       </div>
       <p class="a-sub label">{h.sub}</p>
       <div class="a-strip">
-        <Image src={arcos} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
-        <Image src={pista} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
-        <Image src={pizza} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" class="duotone" />
+        <Image src={listening} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" />
+        <Image src={pista} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" />
+        <Image src={pizza} alt="" widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" />
       </div>
       <div class="a-foot">
         <span class="label">{h.days} · {h.hours}</span>
@@ -49,7 +50,7 @@ const h = t(locale).hero;
 
 {variant === 'b' && (
   <section class="hero-b grain">
-    <Image src={arcos} alt="" widths={[800, 1400, 2000]} sizes="100vw" class="b-bg duotone" loading="eager" />
+    <Image src={luz} alt="" widths={[900, 1600, 2400, 3000]} sizes="100vw" quality={88} class="b-bg" loading="eager" fetchpriority="high" />
     <div class="b-scrim" aria-hidden="true"></div>
     <div class="hazard-white b-stripes" aria-hidden="true"></div>
     <div class="wrap b-in">
@@ -94,8 +95,8 @@ const h = t(locale).hero;
         <span class="tech c-zone">ZONE <b class="accent">B-01</b></span>
       </div>
       <div class="c-photos">
-        <Image src={fachada} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 30vw" class="c-p1 duotone" loading="eager" />
-        <Image src={rio} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 26vw" class="c-p2 duotone" />
+        <Image src={fachada} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 30vw" class="c-p1" loading="eager" />
+        <Image src={rio} alt="" widths={[500, 900]} sizes="(max-width: 900px) 60vw, 26vw" class="c-p2" />
       </div>
     </div>
   </section>
@@ -132,8 +133,8 @@ const h = t(locale).hero;
 
   /* ---------- B: PORAO (foto full-bleed dos arcos) ---------- */
   .hero-b { min-height: calc(100svh - 64px); display: flex; overflow: hidden; color: var(--gelo); }
-  .b-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: grayscale(.45) sepia(.15) brightness(1.15) contrast(1.05); }
-  .b-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(18,18,18,.55) 0%, rgba(18,18,18,.15) 30%, rgba(18,18,18,.75) 62%, #121212 100%); }
+  .b-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; z-index: 0; }
+  .b-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(18,18,18,.45) 0%, rgba(18,18,18,0) 26%, rgba(18,18,18,.2) 48%, rgba(18,18,18,.82) 74%, #121212 100%); }
   .b-stripes { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(18px, 3vw, 44px); z-index: 2; opacity: .9; }
   .b-in { position: relative; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; padding-top: 34px; padding-bottom: 34px; }
   .b-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -142,7 +143,9 @@ const h = t(locale).hero;
   .b-date i { width: 34px; height: 4px; background: var(--laranja); }
   .b-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 14vh; }
   .b-bottom .b-foot { align-self: stretch; }
-  .b-title { font-size: clamp(34px, 5.4vw, 80px); max-width: 15ch; color: var(--branco); }
+  .b-title { font-size: clamp(34px, 4.6vw, 70px); max-width: 13ch; color: var(--branco); }
+  /* desktop: a foto cresce ancorada a esquerda para a placa D.O.C.K. ir para a direita, longe do titulo */
+  @media (min-width: 901px) { .b-bg { width: 158%; max-width: none; right: auto; object-position: 0% 56%; } }
   .b-sub { font-size: clamp(15px, 1.6vw, 20px); max-width: 44ch; margin: 0; }
   .b-cta { display: flex; gap: 12px; flex-wrap: wrap; }
   .b-foot { display: flex; align-items: center; gap: 22px; margin-top: 18px; font-size: 15px; }

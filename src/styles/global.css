@@ -27,8 +27,9 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { -webkit-text-size-adjust: 100%; }
+/* chegada por link direto (dockbar.com.br/#agenda): nao esconder o titulo sob o cabecalho fixo */
+section[id] { scroll-margin-top: 64px; }
 
 body {
   margin: 0;
@@ -111,8 +112,6 @@ a { color: inherit; }
   color: var(--gelo);
 }
 
-/* foto em duotone quente */
-.duotone { filter: grayscale(0.5) sepia(0.15) brightness(0.9) contrast(1.05); }
 
 .btn {
   display: inline-flex;

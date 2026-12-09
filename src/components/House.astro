@@ -6,9 +6,9 @@ import placa from '../assets/photos/placa-patrimonio.jpg';
 import noite from '../assets/photos/casarao-noite.jpg';
 import rio from '../assets/photos/rio-skyline.jpg';
 import arcos from '../assets/photos/arcos-chevron.jpg';
-import dj from '../assets/photos/dj-dock.jpg';
+import dj from '../assets/photos/dj-arcos.jpg';
 import vitral from '../assets/photos/vitral.jpg';
-import vinil from '../assets/photos/vinil.jpg';
+import djLuz from '../assets/photos/dj-luz.jpg';
 interface Props { locale: Locale }
 const h = t(Astro.props.locale).house;
 ---
@@ -23,16 +23,16 @@ const h = t(Astro.props.locale).house;
           {h.facts.map((f) => <div><dt class="tech accent">{f.k}</dt><dd class="label">{f.v}</dd></div>)}
         </dl>
       </div>
-      <Image src={fachada} alt="" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 40vw" class="hero-img duotone" />
+      <Image src={fachada} alt="" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 40vw" class="hero-img" />
     </div>
     <div class="gallery">
-      <Image src={noite} alt="" widths={[600, 1100]} sizes="(max-width: 700px) 100vw, 50vw" class="g wide duotone" />
-      <Image src={arcos} alt="" widths={[400, 700]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall duotone" />
-      <Image src={placa} alt="" widths={[400, 700]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall duotone" />
-      <Image src={dj} alt="" widths={[600, 1100]} sizes="(max-width: 700px) 100vw, 50vw" class="g wide duotone" />
-      <Image src={vitral} alt="" widths={[400, 700]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall duotone" />
-      <Image src={vinil} alt="" widths={[400, 700]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall duotone" />
-      <Image src={rio} alt="" widths={[800, 1400]} sizes="100vw" class="g full duotone" />
+      <Image src={noite} alt="" widths={[800, 1400]} sizes="(max-width: 700px) 100vw, 50vw" class="g wide" />
+      <Image src={arcos} alt="" widths={[500, 900]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall" />
+      <Image src={placa} alt="" widths={[500, 900]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall" />
+      <Image src={dj} alt="" widths={[800, 1400]} sizes="(max-width: 700px) 100vw, 50vw" class="g wide" />
+      <Image src={vitral} alt="" widths={[500, 900]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall" />
+      <Image src={djLuz} alt="" widths={[500, 900]} sizes="(max-width: 700px) 50vw, 25vw" class="g tall" />
+      <Image src={rio} alt="" widths={[1000, 1800, 2600]} sizes="100vw" class="g full" />
     </div>
     <p class="credit tech">{h.credit}</p>
   </div>

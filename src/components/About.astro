@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import { t, type Locale } from '../i18n/dict';
-import abajur from '../assets/photos/lounge-pedra.jpg';
-import pizza from '../assets/photos/pizza.jpg';
-import drinks from '../assets/photos/drinks.jpg';
-import pista from '../assets/photos/pista.jpg';
+import abajur from '../assets/photos/listening.jpg';
+import pizza from '../assets/photos/pizza-corte.jpg';
+import drinks from '../assets/photos/drink-mao.jpg';
+import pista from '../assets/photos/pista-cheia.jpg';
 interface Props { locale: Locale }
 const a = t(Astro.props.locale).about;
 const photos = [abajur, pizza, drinks, pista];
@@ -17,7 +17,7 @@ const photos = [abajur, pizza, drinks, pista];
     <div class="grid">
       {a.blocks.map((b, i) => (
         <article class="card">
-          <Image src={photos[i]} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 25vw" class="duotone" />
+          <Image src={photos[i]} alt="" widths={[500, 800, 1100]} sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 25vw" quality={85} />
           <div class="card-body">
             <span class="tech accent">{b.code}</span>
             <h3 class="display card-title">{b.title}</h3>

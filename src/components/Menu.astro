@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import { t, type Locale } from '../i18n/dict';
-import { AUTORAIS, DRINKS, SEM_ALCOOL, DOSES, CERVEJAS, PIZZAS } from '../data/menu';
+import { AUTORAIS, HERO_DRINKS, DRINKS, SEM_ALCOOL, DOSES, GARRAFAS, CERVEJAS, PIZZAS, COOKIES } from '../data/menu';
 import pizza from '../assets/photos/pizza.jpg';
+import drink from '../assets/photos/aperol.jpg';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const m = t(locale).menu;
@@ -21,6 +22,11 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
         <ul class="items">
           {AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
         </ul>
+        <h3 class="sec label"><span>{m.sections.heroDrinks}</span></h3>
+        <p class="note">{m.heroNote}</p>
+        <ul class="items">
+          {HERO_DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
+        </ul>
         <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
         <ul class="items">
           {DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
@@ -32,13 +38,16 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
       </div>
       <div>
         <div class="pizza">
-          <Image src={pizza} alt="" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 45vw" class="duotone" />
+          <Image src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} />
           <div class="pizza-body">
             <span class="tech accent">{m.pizzaNote}</span>
             <h3 class="display pizza-title">{m.pizzaTitle}</h3>
-            <ul class="flavors label">{PIZZAS.map((p) => <li>{p}</li>)}</ul>
+            <p class="pizza-lead">{m.pizzaLead}</p>
+            <ul class="flavors">{PIZZAS.map((p) => <li><b class="label">{p.name}</b><small>{desc(p)}</small></li>)}</ul>
           </div>
         </div>
+        <h3 class="sec label"><span>{m.sections.cookies}</span></h3>
+        <ul class="items compact">{COOKIES.map((c) => <li><b>{c}</b></li>)}</ul>
         <h3 class="sec label"><span>{m.sections.doses}</span></h3>
         <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
         <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
@@ -46,7 +55,9 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
         <h3 class="sec label"><span>{m.sections.soft}</span></h3>
         <p class="note">{m.softText}</p>
         <h3 class="sec label"><span>{m.sections.combos}</span></h3>
+        <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
         <p class="note">{m.combosText}</p>
+        <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} class="drink-img" />
       </div>
     </div>
   </div>
@@ -69,7 +80,13 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
   .pizza :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   .pizza-body { padding: 22px 22px 26px; }
   .pizza-title { font-size: clamp(22px, 2.4vw, 30px); margin: 8px 0 16px; }
-  .flavors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 15px; }
-  .flavors li::before { content: '/// '; color: var(--laranja); }
+  .pizza-lead { margin: -6px 0 16px; font-size: 16px; opacity: .85; }
+  .flavors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .flavors li { display: flex; flex-direction: column; gap: 2px; }
+  .flavors b { font-size: 16px; }
+  .flavors b::before { content: '/// '; color: var(--laranja); }
+  .flavors small { font-size: 13.5px; line-height: 1.35; opacity: .78; }
+  .drink-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; margin-top: 30px; }
+  @media (max-width: 560px) { .flavors { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 </style>
