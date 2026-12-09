@@ -2,6 +2,7 @@
 // Fonte: o nome do evento na Pensa, as postagens do @dock.bnu (lidas em 09/12/2026)
 // e as correcoes do Muryel no mesmo dia (Adnan e brasileiro; Cesare e italiano).
 // So entra origem que a casa publicou; nunca deduzir pelo nome do artista.
+// Brasil: um carimbo so (decisao de 09/12/2026). Pais de fora pode ter mais de um.
 // `date` e o dia da noite (YYYY-MM-DD): liga o carimbo ao flyer da agenda.
 
 export type Stamp = {
@@ -42,14 +43,6 @@ export const STAMPS: Stamp[] = [
     country: { pt: 'Paraguai', en: 'Paraguay' },
     from: { pt: 'Assunção', en: 'Asunción' },
     note: { pt: 'Live set, cofundador da Hyperdrive', en: 'Live set, Hyperdrive co-founder' },
-  },
-  {
-    date: '2026-11-21',
-    artist: 'Adnan Sharif',
-    code: 'BR',
-    country: { pt: 'Brasil', en: 'Brazil' },
-    from: { pt: 'radicado em San Francisco', en: 'based in San Francisco' },
-    note: { pt: 'Fundador da Forward SF, residente do D-EDGE', en: 'Forward SF founder, D-EDGE resident' },
   },
   {
     date: '2026-12-05',
