@@ -84,54 +84,102 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
 </section>
 
 <script>
-  // Celular: o cardapio vira abas que deslizam com o dedo (scroll-snap nativo:
-  // segue o dedo 1:1, tem inercia e pode ser agarrado no meio). A barrinha
-  // laranja das abas acompanha a rolagem continuamente; a altura da area
-  // acompanha o painel da vez.
+  // Celular: o cardapio vira abas. So o painel da aba fica na tela (nada de
+  // rolagem lateral com encaixe, que o Safari do iPhone desalinha). Trocar de
+  // aba: toque na aba ou arraste o painel para o lado; o painel segue o dedo
+  // e o novo entra pelo lado de onde veio.
   const mq = window.matchMedia('(max-width: 860px)');
   const track = document.querySelector<HTMLElement>('[data-track]')!;
   const chipsEl = document.querySelector<HTMLElement>('[data-chips]')!;
   const chips = [...chipsEl.querySelectorAll<HTMLButtonElement>('[data-chip]')];
   const bar = chipsEl.querySelector<HTMLElement>('[data-chip-bar]')!;
   const panels = [...track.querySelectorAll<HTMLElement>('.grp')];
-  let active = -1;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let active = 0;
 
-  function placeBar(pos: number) {
-    const i = Math.max(0, Math.min(chips.length - 1, Math.floor(pos)));
-    const f = pos - i;
-    const a = chips[i], b = chips[Math.min(chips.length - 1, i + 1)];
-    const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * f;
-    const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * f;
-    bar.style.transform = `translateX(${x}px) scaleX(${w / 100})`;
+  function placeBar() {
+    const c = chips[active];
+    bar.style.width = c.offsetWidth + 'px';
+    bar.style.transform = `translateX(${c.offsetLeft}px)`;
   }
-  function setActive(i: number) {
-    if (i === active) return;
+  function centerChip() {
+    const c = chips[active];
+    chipsEl.scrollTo({ left: c.offsetLeft - (chipsEl.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function go(i: number, from = 0) {
+    if (i < 0 || i >= panels.length) return false;
+    const dir = i === active ? 0 : i > active ? 1 : -1;
+    panels[active].classList.remove('on');
     active = i;
+    const p = panels[i];
+    p.classList.add('on');
+    p.style.transform = '';
+    p.style.opacity = '';
     chips.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
-    const c = chips[i];
-    chipsEl.scrollTo({ left: c.offsetLeft - (chipsEl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
-    track.style.height = panels[i].offsetHeight + 'px';
+    placeBar();
+    centerChip();
+    if (!reduce && dir) {
+      p.animate(
+        [{ transform: `translateX(${from || dir * 56}px)`, opacity: from ? 1 : 0 }, { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' },
+      );
+    }
+    // se as abas ja grudaram no topo, volta para o comeco do painel novo
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 56;
+    const line = hdr + chipsEl.offsetHeight;
+    const top = track.getBoundingClientRect().top;
+    if (top < line) window.scrollTo({ top: window.scrollY + top - line, behavior: 'auto' });
+    return true;
   }
-  function onScroll() {
+  chips.forEach((c, i) => c.addEventListener('click', () => go(i)));
+
+  // arrastar o painel para o lado: segue o dedo; fim de lista resiste (elastico)
+  const project = (v: number) => (v / 1000) * 0.998 / (1 - 0.998);
+  let drag: { x0: number; y0: number; axis: '' | 'x' | 'y'; hist: { t: number; x: number }[] } | null = null;
+  track.addEventListener('touchstart', (e) => {
     if (!mq.matches) return;
-    const pos = track.scrollLeft / track.clientWidth;
-    placeBar(pos);
-    setActive(Math.round(pos));
-  }
-  let raf = 0;
-  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onScroll); }, { passive: true });
-  chips.forEach((c, i) => c.addEventListener('click', () => {
-    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
-  }));
-  function sync() {
-    if (mq.matches) { active = -1; onScroll(); }
-    else { track.style.height = ''; }
-  }
+    const t = e.touches[0];
+    drag = { x0: t.clientX, y0: t.clientY, axis: '', hist: [{ t: e.timeStamp, x: t.clientX }] };
+  }, { passive: true });
+  track.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const t = e.touches[0];
+    const dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
+    if (!drag.axis) {
+      if (Math.hypot(dx, dy) < 10) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+    }
+    if (drag.axis !== 'x') return;
+    e.preventDefault();
+    drag.hist.push({ t: e.timeStamp, x: t.clientX });
+    if (drag.hist.length > 6) drag.hist.shift();
+    const edge = (dx > 0 && active === 0) || (dx < 0 && active === panels.length - 1);
+    const off = edge ? (dx * 0.55 * 300) / (300 + 0.55 * Math.abs(dx)) : dx;
+    panels[active].style.transform = `translateX(${off}px)`;
+    panels[active].style.opacity = String(1 - Math.min(0.35, Math.abs(off) / 900));
+  }, { passive: false });
+  track.addEventListener('touchend', (e) => {
+    const d = drag; drag = null;
+    if (!d || d.axis !== 'x') return;
+    const x = e.changedTouches[0].clientX;
+    const a = d.hist[0], b = d.hist[d.hist.length - 1];
+    const v = ((b.x - a.x) / Math.max(1, b.t - a.t)) * 1000;
+    const end = x - d.x0 + project(v);
+    const next = end < -90 ? active + 1 : end > 90 ? active - 1 : active;
+    const p = panels[active];
+    if (next !== active && next >= 0 && next < panels.length) {
+      const out = p.animate([{ transform: p.style.transform || 'none', opacity: p.style.opacity || 1 }, { transform: `translateX(${next > active ? -120 : 120}px)`, opacity: 0 }], { duration: 160, easing: 'ease-in' });
+      out.onfinish = () => go(next, next > active ? 120 : -120);
+    } else {
+      p.animate([{ transform: p.style.transform || 'none', opacity: p.style.opacity || 1 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+      p.style.transform = ''; p.style.opacity = '';
+    }
+  });
+
+  function sync() { if (mq.matches) { panels.forEach((p, j) => p.classList.toggle('on', j === active)); placeBar(); } }
   mq.addEventListener('change', sync);
-  window.addEventListener('resize', sync);
-  // imagens carregando mudam a altura do painel
-  new ResizeObserver(() => { if (mq.matches && active >= 0) track.style.height = panels[active].offsetHeight + 'px'; }).observe(panels[0].parentElement!);
-  panels.forEach((p) => new ResizeObserver(() => { if (mq.matches && panels[active] === p) track.style.height = p.offsetHeight + 'px'; }).observe(p));
+  window.addEventListener('resize', placeBar);
+  document.fonts?.ready.then(placeBar);
   sync();
 </script>
 
@@ -165,29 +213,23 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   @media (max-width: 860px) {
     .lead { margin-bottom: 26px; }
     .chips {
-      display: flex; gap: 6px; position: sticky; top: 56px; z-index: 5;
-      margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad) 12px;
-      overflow-x: auto; scrollbar-width: none; scroll-padding: 0 var(--pad);
-      background: #ececea; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 8px 14px -10px rgba(18,18,18,.25);
+      display: flex; gap: 2px; position: sticky; top: var(--hdr, 56px); z-index: 5;
+      margin: 0 calc(-1 * var(--pad)); padding: 6px var(--pad) 10px;
+      overflow-x: auto; scrollbar-width: none;
+      background: #ececea; box-shadow: 0 10px 14px -12px rgba(18,18,18,.3);
     }
     .chips::-webkit-scrollbar { display: none; }
-    .chip { all: unset; flex: none; cursor: pointer; padding: 9px 14px; font-size: 13px; letter-spacing: .08em; color: rgba(18,18,18,.55);
+    .chip { all: unset; flex: none; cursor: pointer; padding: 10px 12px; font-size: 13px; letter-spacing: .08em; color: rgba(18,18,18,.5);
       transition: color .25s ease, transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
     .chip[aria-selected='true'] { color: var(--preto); }
     .chip:active { transform: scale(.94); }
-    .chip-bar { position: absolute; left: 0; bottom: 8px; width: 100px; height: 3px; background: var(--laranja); transform-origin: 0 50%;
-      box-shadow: 0 0 10px rgba(255, 97, 0, .55); pointer-events: none; }
-    .cols {
-      display: flex; gap: 0; align-items: flex-start;
-      margin: 0 calc(-1 * var(--pad));
-      overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-      overscroll-behavior-x: contain; transition: height .45s cubic-bezier(.32,.72,0,1);
-    }
-    .cols::-webkit-scrollbar { display: none; }
-    .cols > div { display: contents; }
-    .grp { flex: 0 0 100%; box-sizing: border-box; padding: 0 var(--pad) 10px; scroll-snap-align: start; scroll-snap-stop: always; }
-    .grp > .sec:first-child { margin-top: 8px; }
-    .grp .pizza { margin-top: 8px; }
+    .chip-bar { position: absolute; left: 0; bottom: 8px; height: 3px; width: 40px; background: var(--laranja);
+      box-shadow: 0 0 10px rgba(255, 97, 0, .55); pointer-events: none;
+      transition: transform .45s cubic-bezier(.32,.72,0,1), width .45s cubic-bezier(.32,.72,0,1); }
+    .cols { display: block; touch-action: pan-y; overflow: hidden; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+    .grp { display: none; will-change: transform; }
+    .grp.on { display: block; }
+    .grp > .sec:first-child { margin-top: 14px; }
+    .grp .pizza { margin: 14px 0 0; }
   }
 </style>

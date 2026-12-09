@@ -29,7 +29,7 @@
 
 html { -webkit-text-size-adjust: 100%; }
 /* chegada por link direto (dockbar.com.br/#agenda): nao esconder o titulo sob o cabecalho fixo */
-section[id] { scroll-margin-top: 64px; }
+section[id] { scroll-margin-top: var(--hdr, 64px); }
 /* toque: resposta imediata no aperto (pointerdown), sem o flash azul do navegador */
 a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 /* celular: espaco para a barra de abas fixa */

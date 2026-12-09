@@ -77,6 +77,13 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
         history.pushState(null, '', id ? `#${id}` : location.pathname);
         document.dispatchEvent(new CustomEvent('dock:navigate'));
       });
+      // Altura real do cabecalho fixo em --hdr (as abas do cardapio grudam logo abaixo).
+      const hdrEl = document.querySelector<HTMLElement>('.hdr');
+      if (hdrEl) {
+        const setHdr = () => document.documentElement.style.setProperty('--hdr', hdrEl.getBoundingClientRect().height + 'px');
+        new ResizeObserver(setHdr).observe(hdrEl);
+        setHdr();
+      }
       // Aviso curto (toast): sobe de baixo, some sozinho.
       const toastEl = document.createElement('div');
       toastEl.className = 'toast';
