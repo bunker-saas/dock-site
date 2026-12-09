@@ -8,6 +8,11 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const m = t(locale).menu;
 const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en);
+// Abas do cardapio no celular: mesma ordem dos grupos no HTML.
+const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cookies', 'doses', 'cervejas', 'combos'] as const).map((k) => ({
+  key: k,
+  label: k === 'heroDrinks' ? 'Hero Drinks' : k === 'pizza' ? 'Pizza' : k === 'cervejas' ? m.sections.cervejas.split(' ')[0] : m.sections[k],
+}));
 ---
 <section id="cardapio" class="section menu grain">
   <div class="hazard band" aria-hidden="true"></div>
@@ -16,52 +21,119 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
     <h2 class="display section-title">{m.title}</h2>
     <p class="lead">{m.lead}</p>
 
-    <div class="cols">
+    <div class="chips" data-chips role="tablist" aria-label={m.title}>
+      {CHIPS.map((c, i) => <button type="button" role="tab" class="chip label" data-chip={i} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+      <span class="chip-bar" aria-hidden="true" data-chip-bar></span>
+    </div>
+
+    <div class="cols" data-track>
       <div>
-        <h3 class="sec label"><span>{m.sections.autorais}</span></h3>
-        <ul class="items">
-          {AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
-        </ul>
-        <h3 class="sec label"><span>{m.sections.heroDrinks}</span></h3>
-        <p class="note">{m.heroNote}</p>
-        <ul class="items">
-          {HERO_DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
-        </ul>
-        <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
-        <ul class="items">
-          {DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
-        </ul>
-        <h3 class="sec label"><span>{m.sections.semAlcool}</span></h3>
-        <ul class="items">
-          {SEM_ALCOOL.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}
-        </ul>
+        <div class="grp" data-grp="autorais">
+          <h3 class="sec label"><span>{m.sections.autorais}</span></h3>
+          <ul class="items">{AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+        </div>
+        <div class="grp" data-grp="heroDrinks">
+          <h3 class="sec label"><span>{m.sections.heroDrinks}</span></h3>
+          <p class="note">{m.heroNote}</p>
+          <ul class="items">{HERO_DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+        </div>
+        <div class="grp" data-grp="drinks">
+          <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
+          <ul class="items">{DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+        </div>
+        <div class="grp" data-grp="semAlcool">
+          <h3 class="sec label"><span>{m.sections.semAlcool}</span></h3>
+          <ul class="items">{SEM_ALCOOL.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+        </div>
       </div>
       <div>
-        <div class="pizza">
-          <Image src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} />
-          <div class="pizza-body">
-            <span class="tech accent">{m.pizzaNote}</span>
-            <h3 class="display pizza-title">{m.pizzaTitle}</h3>
-            <p class="pizza-lead">{m.pizzaLead}</p>
-            <ul class="flavors">{PIZZAS.map((p) => <li><b class="label">{p.name}</b><small>{desc(p)}</small></li>)}</ul>
+        <div class="grp" data-grp="pizza">
+          <div class="pizza">
+            <Image src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} />
+            <div class="pizza-body">
+              <span class="tech accent">{m.pizzaNote}</span>
+              <h3 class="display pizza-title">{m.pizzaTitle}</h3>
+              <p class="pizza-lead">{m.pizzaLead}</p>
+              <ul class="flavors">{PIZZAS.map((p) => <li><b class="label">{p.name}</b><small>{desc(p)}</small></li>)}</ul>
+            </div>
           </div>
         </div>
-        <h3 class="sec label"><span>{m.sections.cookies}</span></h3>
-        <ul class="items compact">{COOKIES.map((c) => <li><b>{c}</b></li>)}</ul>
-        <h3 class="sec label"><span>{m.sections.doses}</span></h3>
-        <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
-        <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
-        <ul class="items compact">{CERVEJAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
-        <h3 class="sec label"><span>{m.sections.soft}</span></h3>
-        <p class="note">{m.softText}</p>
-        <h3 class="sec label"><span>{m.sections.combos}</span></h3>
-        <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
-        <p class="note">{m.combosText}</p>
-        <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} class="drink-img" />
+        <div class="grp" data-grp="cookies">
+          <h3 class="sec label"><span>{m.sections.cookies}</span></h3>
+          <ul class="items compact">{COOKIES.map((c) => <li><b>{c}</b></li>)}</ul>
+        </div>
+        <div class="grp" data-grp="doses">
+          <h3 class="sec label"><span>{m.sections.doses}</span></h3>
+          <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
+        </div>
+        <div class="grp" data-grp="cervejas">
+          <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
+          <ul class="items compact">{CERVEJAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
+          <h3 class="sec label"><span>{m.sections.soft}</span></h3>
+          <p class="note">{m.softText}</p>
+        </div>
+        <div class="grp" data-grp="combos">
+          <h3 class="sec label"><span>{m.sections.combos}</span></h3>
+          <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
+          <p class="note">{m.combosText}</p>
+          <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} class="drink-img" />
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  // Celular: o cardapio vira abas que deslizam com o dedo (scroll-snap nativo:
+  // segue o dedo 1:1, tem inercia e pode ser agarrado no meio). A barrinha
+  // laranja das abas acompanha a rolagem continuamente; a altura da area
+  // acompanha o painel da vez.
+  const mq = window.matchMedia('(max-width: 860px)');
+  const track = document.querySelector<HTMLElement>('[data-track]')!;
+  const chipsEl = document.querySelector<HTMLElement>('[data-chips]')!;
+  const chips = [...chipsEl.querySelectorAll<HTMLButtonElement>('[data-chip]')];
+  const bar = chipsEl.querySelector<HTMLElement>('[data-chip-bar]')!;
+  const panels = [...track.querySelectorAll<HTMLElement>('.grp')];
+  let active = -1;
+
+  function placeBar(pos: number) {
+    const i = Math.max(0, Math.min(chips.length - 1, Math.floor(pos)));
+    const f = pos - i;
+    const a = chips[i], b = chips[Math.min(chips.length - 1, i + 1)];
+    const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * f;
+    const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * f;
+    bar.style.transform = `translateX(${x}px) scaleX(${w / 100})`;
+  }
+  function setActive(i: number) {
+    if (i === active) return;
+    active = i;
+    chips.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    const c = chips[i];
+    chipsEl.scrollTo({ left: c.offsetLeft - (chipsEl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+    track.style.height = panels[i].offsetHeight + 'px';
+  }
+  function onScroll() {
+    if (!mq.matches) return;
+    const pos = track.scrollLeft / track.clientWidth;
+    placeBar(pos);
+    setActive(Math.round(pos));
+  }
+  let raf = 0;
+  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onScroll); }, { passive: true });
+  chips.forEach((c, i) => c.addEventListener('click', () => {
+    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  }));
+  function sync() {
+    if (mq.matches) { active = -1; onScroll(); }
+    else { track.style.height = ''; }
+  }
+  mq.addEventListener('change', sync);
+  window.addEventListener('resize', sync);
+  // imagens carregando mudam a altura do painel
+  new ResizeObserver(() => { if (mq.matches && active >= 0) track.style.height = panels[active].offsetHeight + 'px'; }).observe(panels[0].parentElement!);
+  panels.forEach((p) => new ResizeObserver(() => { if (mq.matches && panels[active] === p) track.style.height = p.offsetHeight + 'px'; }).observe(p));
+  sync();
+</script>
 
 <style>
   .menu { background: #ececea; color: var(--preto); padding-top: 0; }
@@ -89,4 +161,33 @@ const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en
   .drink-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; margin-top: 30px; }
   @media (max-width: 560px) { .flavors { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .chips { display: none; }
+  @media (max-width: 860px) {
+    .lead { margin-bottom: 26px; }
+    .chips {
+      display: flex; gap: 6px; position: sticky; top: 56px; z-index: 5;
+      margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad) 12px;
+      overflow-x: auto; scrollbar-width: none; scroll-padding: 0 var(--pad);
+      background: #ececea; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 14px -10px rgba(18,18,18,.25);
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { all: unset; flex: none; cursor: pointer; padding: 9px 14px; font-size: 13px; letter-spacing: .08em; color: rgba(18,18,18,.55);
+      transition: color .25s ease, transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
+    .chip[aria-selected='true'] { color: var(--preto); }
+    .chip:active { transform: scale(.94); }
+    .chip-bar { position: absolute; left: 0; bottom: 8px; width: 100px; height: 3px; background: var(--laranja); transform-origin: 0 50%;
+      box-shadow: 0 0 10px rgba(255, 97, 0, .55); pointer-events: none; }
+    .cols {
+      display: flex; gap: 0; align-items: flex-start;
+      margin: 0 calc(-1 * var(--pad));
+      overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+      overscroll-behavior-x: contain; transition: height .45s cubic-bezier(.32,.72,0,1);
+    }
+    .cols::-webkit-scrollbar { display: none; }
+    .cols > div { display: contents; }
+    .grp { flex: 0 0 100%; box-sizing: border-box; padding: 0 var(--pad) 10px; scroll-snap-align: start; scroll-snap-stop: always; }
+    .grp > .sec:first-child { margin-top: 8px; }
+    .grp .pizza { margin-top: 8px; }
+  }
 </style>

@@ -1,5 +1,6 @@
 // Carimbos no passaporte: artistas de fora que passaram pela cabine da DOCK.
-// Fonte: o nome do evento na Pensa e as postagens do @dock.bnu (lidas em 09/12/2026).
+// Fonte: o nome do evento na Pensa, as postagens do @dock.bnu (lidas em 09/12/2026)
+// e as correcoes do Muryel no mesmo dia (Adnan e brasileiro; Cesare e italiano).
 // So entra origem que a casa publicou; nunca deduzir pelo nome do artista.
 // `date` e o dia da noite (YYYY-MM-DD): liga o carimbo ao flyer da agenda.
 
@@ -13,6 +14,13 @@ export type Stamp = {
 };
 
 export const STAMPS: Stamp[] = [
+  {
+    date: '2026-09-12',
+    artist: 'Cesare vs Disorder',
+    code: 'IT',
+    country: { pt: 'Itália', en: 'Italy' },
+    note: { pt: 'Abertura da casa. Residente do D-Edge', en: 'Opening night. D-Edge resident' },
+  },
   {
     date: '2026-10-17',
     artist: 'Antoine SY',
@@ -38,9 +46,9 @@ export const STAMPS: Stamp[] = [
   {
     date: '2026-11-21',
     artist: 'Adnan Sharif',
-    code: 'US',
-    country: { pt: 'Estados Unidos', en: 'United States' },
-    from: { pt: 'San Francisco', en: 'San Francisco' },
+    code: 'BR',
+    country: { pt: 'Brasil', en: 'Brazil' },
+    from: { pt: 'radicado em San Francisco', en: 'based in San Francisco' },
     note: { pt: 'Fundador da Forward SF, residente do D-EDGE', en: 'Forward SF founder, D-EDGE resident' },
   },
   {
@@ -48,6 +56,6 @@ export const STAMPS: Stamp[] = [
     artist: 'Vivi Seixas',
     code: 'BR',
     country: { pt: 'Brasil', en: 'Brazil' },
-    note: { pt: 'House, Chicago e Electro, com a Intelectro', en: 'House, Chicago and Electro, with Intelectro' },
+    note: { pt: 'Filha de Raul Seixas. House, Chicago e Electro, com a Intelectro', en: "Raul Seixas's daughter. House, Chicago and Electro, with Intelectro" },
   },
 ];

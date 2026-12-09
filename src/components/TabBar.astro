@@ -1,0 +1,130 @@
+---
+// Barra de abas do celular (so aparece ate 860px). Vidro escuro fixo embaixo,
+// Ingressos em destaque no meio, e um indicador laranja que desliza ate a aba
+// da secao que esta na tela. Responde no toque (pointerdown), nao no soltar.
+import { t, CONTACT, type Locale } from '../i18n/dict';
+interface Props { locale: Locale }
+const d = t(Astro.props.locale).tab;
+const icons: Record<string, string> = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  menu: '<path d="M6 3h12l-1.2 8.2A4.9 4.9 0 0 1 12 15.5a4.9 4.9 0 0 1-4.8-4.3z"/><path d="M12 15.5V21M8 21h8M6.6 7.5h10.8"/>',
+  visit: '<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+};
+const ticket = '<path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/>';
+const tabs = [
+  { key: 'home', href: '#a-casa', label: d.home },
+  { key: 'agenda', href: '#agenda', label: d.agenda },
+  { key: 'tickets' },
+  { key: 'menu', href: '#cardapio', label: d.menu },
+  { key: 'visit', href: '#como-chegar', label: d.visit },
+];
+---
+<nav class="tabbar" aria-label="Menu" data-tabbar>
+  <span class="tb-glow" aria-hidden="true" data-tb-glow></span>
+  {tabs.map((tb) =>
+    tb.key === 'tickets' ? (
+      <a class="tb-cta" href={CONTACT.ticketsUrl} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ticket} />
+        <span>{d.tickets}</span>
+      </a>
+    ) : (
+      <a class="tb" href={tb.href} data-tab={tb.key}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[tb.key]} />
+        <span>{tb.label}</span>
+      </a>
+    )
+  )}
+</nav>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-tabbar]')!;
+  const glow = bar.querySelector<HTMLElement>('[data-tb-glow]')!;
+  const tabs = [...bar.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  // secao da pagina -> aba que acende
+  const owner: Record<string, string | null> = {
+    hero: null, 'a-casa': 'home', agenda: 'agenda', cardapio: 'menu', casarao: 'home', eventos: 'home', 'como-chegar': 'visit',
+  };
+  let current: string | null = '__';
+  function light(key: string | null) {
+    if (key === current) return;
+    current = key;
+    tabs.forEach((a) => a.classList.toggle('on', a.dataset.tab === key));
+    const on = tabs.find((a) => a.dataset.tab === key);
+    if (!on) { glow.style.opacity = '0'; return; }
+    const b = bar.getBoundingClientRect();
+    const r = on.getBoundingClientRect();
+    glow.style.opacity = '1';
+    glow.style.transform = `translateX(${r.left - b.left + r.width / 2 - 14}px)`;
+  }
+  // a secao que cruza a linha a 40% da altura da tela e a atual
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section, #como-chegar')];
+  const pick = () => {
+    const y = window.innerHeight * 0.4;
+    let found: string | null = null;
+    for (const s of sections) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) { found = s.id || 'hero'; break; }
+    }
+    // fim da pagina (rodape) conta como Chegar
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) found = 'como-chegar';
+    light(found ? owner[found] ?? null : null);
+  };
+  let ticking = false;
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pick(); }); } }, { passive: true });
+  window.addEventListener('resize', () => { current = '__'; pick(); });
+  pick();
+  // toque: acende na hora (antes do scroll chegar), feedback no pointerdown
+  tabs.forEach((a) => a.addEventListener('pointerdown', () => light(a.dataset.tab!)));
+</script>
+
+<style>
+  .tabbar { display: none; }
+  @media (max-width: 860px) {
+    .tabbar {
+      position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+      height: 64px; padding: 0 4px;
+      background: rgba(20, 20, 20, 0.88);
+      backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid rgba(224, 224, 224, 0.1);
+      border-top-color: rgba(224, 224, 224, 0.18);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 2px 0 rgba(255, 255, 255, 0.03) inset;
+    }
+    .tb, .tb-cta {
+      -webkit-tap-highlight-color: transparent; text-decoration: none; touch-action: manipulation;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      height: 64px; color: rgba(224, 224, 224, 0.62);
+      font-family: var(--label); font-weight: 700; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+      transition: color .2s ease, transform .12s ease-out;
+    }
+    .tb svg, .tb-cta svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.32,.72,0,1); }
+    .tb.on { color: var(--gelo); }
+    .tb.on svg { transform: translateY(-1px) scale(1.06); stroke: var(--laranja); }
+    .tb:active { transform: scale(0.92); transition-duration: 60ms; }
+    .tb-cta {
+      position: relative; top: -14px; height: 66px; margin: 0 4px; border-radius: 16px;
+      background: var(--laranja); color: var(--preto); gap: 3px; font-size: 9px; letter-spacing: .02em;
+      box-shadow: 0 10px 24px rgba(255, 97, 0, 0.38), 0 0 0 4px rgba(18, 18, 18, 0.9);
+    }
+    .tb-cta svg { stroke-width: 1.9; }
+    .tb-cta:active { transform: scale(0.93); transition-duration: 60ms; }
+    .tb-glow {
+      position: absolute; top: -1px; left: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+      background: var(--laranja); box-shadow: 0 0 14px 2px rgba(255, 97, 0, 0.75), 0 0 34px 6px rgba(255, 97, 0, 0.25);
+      opacity: 0; transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .25s ease; pointer-events: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .tabbar { left: 6px; right: 6px; }
+    .tb { font-size: 9px; letter-spacing: .02em; }
+    .tb-cta { font-size: 8px; margin: 0 2px; }
+  }
+  @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+    .tb-glow { transition: opacity .2s ease; }
+  }
+  @media (max-width: 860px) and (prefers-reduced-transparency: reduce) {
+    .tabbar { background: #1b1b1b; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+</style>

@@ -14,7 +14,7 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
 <html lang={locale === 'pt' ? 'pt-BR' : 'en'}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{d.meta.title}</title>
     <meta name="description" content={d.meta.description} />
     <link rel="canonical" href={canonical} />
@@ -76,6 +76,26 @@ const canonical = locale === 'pt' ? ptUrl : enUrl;
         glide(Math.max(0, el.getBoundingClientRect().top + window.scrollY - off));
         history.pushState(null, '', id ? `#${id}` : location.pathname);
         document.dispatchEvent(new CustomEvent('dock:navigate'));
+      });
+      // Aviso curto (toast): sobe de baixo, some sozinho.
+      const toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+      let toastT = 0;
+      function toast(msg: string) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastT);
+        toastT = window.setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+      document.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLElement>('[data-copy]');
+        if (!b) return;
+        navigator.clipboard?.writeText(b.dataset.copy!).then(() => {
+          toast(b.dataset.copied!);
+          navigator.vibrate?.(8);
+        }).catch(() => {});
       });
       ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => cancelAnimationFrame(raf), { passive: true }));
     </script>

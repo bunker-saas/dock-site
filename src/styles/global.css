@@ -30,6 +30,17 @@
 html { -webkit-text-size-adjust: 100%; }
 /* chegada por link direto (dockbar.com.br/#agenda): nao esconder o titulo sob o cabecalho fixo */
 section[id] { scroll-margin-top: 64px; }
+/* toque: resposta imediata no aperto (pointerdown), sem o flash azul do navegador */
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* celular: espaco para a barra de abas fixa */
+@media (max-width: 860px) { body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } }
+/* aviso curto (toast) */
+.toast { position: fixed; z-index: 80; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  background: rgba(30,30,30,.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--gelo);
+  border: 1px solid rgba(224,224,224,.14); border-left: 3px solid var(--laranja); padding: 12px 18px; font-family: var(--label); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+  transition: transform .45s cubic-bezier(.32,.72,0,1), opacity .25s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 861px) { .toast { bottom: 40px; } }
 
 body {
   margin: 0;
@@ -127,11 +138,15 @@ a { color: inherit; }
   text-transform: uppercase;
   text-decoration: none;
   border: 2px solid currentColor;
-  transition: background 0.15s, color 0.15s;
+  transition: transform .12s ease-out, background .15s, color .15s, border-color .15s;
 }
+.btn:active { transform: scale(0.96); transition-duration: 60ms; }
 .btn-solid { background: var(--laranja); border-color: var(--laranja); color: var(--preto); }
-.btn-solid:hover { background: var(--gelo); border-color: var(--gelo); }
-.btn-ghost:hover { background: var(--gelo); color: var(--preto); border-color: var(--gelo); }
+/* hover so em quem tem mouse: no celular o hover gruda depois do toque */
+@media (hover: hover) {
+  .btn-solid:hover { background: var(--gelo); border-color: var(--gelo); }
+  .btn-ghost:hover { background: var(--gelo); color: var(--preto); border-color: var(--gelo); }
+}
 .btn:focus-visible, a:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
 
 .section { padding: clamp(72px, 10vw, 140px) 0; }

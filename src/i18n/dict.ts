@@ -24,6 +24,7 @@ const pt = {
     description:
       'Sexta e sábado: listening bar às 20h, pista às 22h. Pizza de fermentação natural e música eletrônica num casarão histórico às margens do Itajaí-Açu, Rua Itajaí, 35, Blumenau.',
   },
+  tab: { home: 'A casa', agenda: 'Agenda', tickets: 'Ingressos', menu: 'Cardápio', visit: 'Chegar', copied: 'Endereço copiado', copy: 'Copiar endereço' },
   nav: { about: 'A casa', agenda: 'Agenda', menu: 'Cardápio', house: 'O casarão', private: 'Eventos', visit: 'Como chegar', tickets: 'Ingressos' },
   langSwitch: { label: 'Idioma', other: 'EN', otherHref: '/en/' },
   hero: {
@@ -145,6 +146,7 @@ const en: Dict = {
     description:
       'Friday and Saturday: listening bar from 8 pm, club from 10 pm. Natural-leaven pizza and electronic music in a historic mansion on the banks of the Itajaí-Açu river, Rua Itajaí, 35, Blumenau, Brazil.',
   },
+  tab: { home: 'The place', agenda: 'Agenda', tickets: 'Tickets', menu: 'Menu', visit: 'Visit', copied: 'Address copied', copy: 'Copy address' },
   nav: { about: 'The place', agenda: 'Agenda', menu: 'Menu', house: 'The building', private: 'Events', visit: 'Getting here', tickets: 'Tickets' },
   langSwitch: { label: 'Language', other: 'PT', otherHref: '/' },
   hero: {

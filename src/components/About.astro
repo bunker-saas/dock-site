@@ -41,5 +41,14 @@ const photos = [abajur, pizza, drinks, pista];
   .card p { margin: 0; font-size: 17px; line-height: 1.45; }
   .tagline { margin-top: 54px; font-size: 13px; opacity: .8; }
   @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  /* celular: os quatro momentos da noite viram um carrossel de arrastar */
+  @media (max-width: 860px) {
+    .lead { margin-bottom: 30px; }
+    .grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+      margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 6px; scroll-padding: 0 var(--pad); }
+    .grid::-webkit-scrollbar { display: none; }
+    .card { flex: 0 0 78%; scroll-snap-align: start; display: flex; flex-direction: column; }
+    .card :global(img) { aspect-ratio: 4 / 5; }
+    .tagline { margin-top: 34px; }
+  }
 </style>

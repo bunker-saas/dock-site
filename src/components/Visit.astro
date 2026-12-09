@@ -12,7 +12,10 @@ const v = d.visit;
     <div class="grid">
       <div class="cell">
         <span class="tech accent">{v.address[1]}</span>
-        <p class="label big">{v.address[0]}</p>
+        <button type="button" class="label big copy" data-copy={`${v.address[0]}, ${v.address[1]}`} data-copied={d.tab.copied} aria-label={d.tab.copy}>
+          {v.address[0]}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>
+        </button>
         <a class="btn btn-solid" href={CONTACT.mapsUrl} target="_blank" rel="noopener">{v.maps}</a>
       </div>
       <div class="cell">
@@ -60,6 +63,10 @@ const v = d.visit;
   .cell p { margin: 0; font-size: 17px; }
   .cell .big { font-size: 19px; margin-bottom: 14px; }
   .cell .btn { align-self: flex-start; margin-top: auto; }
+  .copy { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gelo); transition: transform .12s ease-out, color .2s; }
+  .copy svg { width: 18px; height: 18px; fill: none; stroke: var(--laranja); stroke-width: 1.8; flex: none; }
+  .copy:active { transform: scale(.96); }
+  @media (hover: hover) { .copy:hover { color: var(--laranja); } }
   @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 
