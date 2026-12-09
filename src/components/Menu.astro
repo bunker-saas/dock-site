@@ -84,10 +84,12 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
 </section>
 
 <script>
-  // Celular: o cardapio vira abas. So o painel da aba fica na tela (nada de
-  // rolagem lateral com encaixe, que o Safari do iPhone desalinha). Trocar de
-  // aba: toque na aba ou arraste o painel para o lado; o painel segue o dedo
-  // e o novo entra pelo lado de onde veio.
+  // Celular: o cardapio vira paginas lado a lado, como no iPhone. So a aba ativa
+  // fica no fluxo; durante o arraste a vizinha entra colada, seguindo o dedo 1:1,
+  // e a barrinha laranja anda junto. Soltar: projeta o impulso (desaceleracao de
+  // rolagem) e decide se vira a pagina; a animacao continua na velocidade do dedo.
+  // Tocar numa aba faz o mesmo deslize. Nada de rolagem lateral com encaixe, que
+  // o Safari do iPhone desalinhava.
   const mq = window.matchMedia('(max-width: 860px)');
   const track = document.querySelector<HTMLElement>('[data-track]')!;
   const chipsEl = document.querySelector<HTMLElement>('[data-chips]')!;
@@ -95,51 +97,105 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   const bar = chipsEl.querySelector<HTMLElement>('[data-chip-bar]')!;
   const panels = [...track.querySelectorAll<HTMLElement>('.grp')];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(.22,.8,.24,1)';
   let active = 0;
+  let anim: { done: () => void } | null = null;
 
-  function placeBar() {
-    const c = chips[active];
-    bar.style.width = c.offsetWidth + 'px';
-    bar.style.transform = `translateX(${c.offsetLeft}px)`;
+  const pageW = () => track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
+  const gap = () => parseFloat(getComputedStyle(track).paddingLeft);
+
+  function barAt(from: number, to: number, p: number) {
+    const a = chips[from], b = chips[to] ?? a;
+    const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p;
+    const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p;
+    bar.style.width = w + 'px';
+    bar.style.transform = `translateX(${x}px)`;
   }
+  const placeBar = () => barAt(active, active, 0);
   function centerChip() {
     const c = chips[active];
     chipsEl.scrollTo({ left: c.offsetLeft - (chipsEl.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
   }
-  function go(i: number, from = 0) {
-    if (i < 0 || i >= panels.length) return false;
-    const dir = i === active ? 0 : i > active ? 1 : -1;
-    panels[active].classList.remove('on');
-    active = i;
-    const p = panels[i];
-    p.classList.add('on');
-    p.style.transform = '';
-    p.style.opacity = '';
-    chips.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
-    placeBar();
-    centerChip();
-    if (!reduce && dir) {
-      p.animate(
-        [{ transform: `translateX(${from || dir * 56}px)`, opacity: from ? 1 : 0 }, { transform: 'translateX(0)', opacity: 1 }],
-        { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' },
-      );
-    }
-    // se as abas ja grudaram no topo, volta para o comeco do painel novo
+  // vizinha posta ao lado da atual (fora do fluxo, alinhada no topo)
+  function dock(p: HTMLElement) {
+    p.style.position = 'absolute';
+    p.style.top = '0';
+    p.style.left = gap() + 'px';
+    p.style.width = pageW() + 'px';
+    p.style.display = 'block';
+  }
+  function undock(p: HTMLElement) {
+    p.style.position = p.style.top = p.style.left = p.style.width = p.style.display = p.style.transform = '';
+  }
+  function scrollBackIfStuck() {
     const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 56;
     const line = hdr + chipsEl.offsetHeight;
     const top = track.getBoundingClientRect().top;
     if (top < line) window.scrollTo({ top: window.scrollY + top - line, behavior: 'auto' });
-    return true;
   }
-  chips.forEach((c, i) => c.addEventListener('click', () => go(i)));
+  // aba ativa ja muda no toque; o painel antigo so sai do fluxo quando o deslize acaba
+  function select(i: number) {
+    active = i;
+    chips.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+  }
+  const showOnly = (i: number) => panels.forEach((p, j) => p.classList.toggle('on', j === i));
 
-  // arrastar o painel para o lado: segue o dedo; fim de lista resiste (elastico)
+  // desliza da pagina atual para `to`; `dx` = onde o dedo deixou a atual; `v` = velocidade (px/s)
+  function slide(to: number, dx = 0, v = 0) {
+    anim?.done();
+    const from = active;
+    const cur = panels[from];
+    if (to === from) {
+      if (!dx) return;
+      const a = cur.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: reduce ? 0 : 420, easing: EASE });
+      cur.style.transform = '';
+      bar.classList.remove('live');
+      placeBar();
+      return a;
+    }
+    const dir = to > from ? 1 : -1;
+    const span = pageW() + gap();
+    const next = panels[to];
+    dock(next);
+    const h0 = track.offsetHeight;
+    // duracao pela distancia que falta e pela velocidade do dedo (sem emenda no soltar)
+    const left = span - Math.abs(dx);
+    const ms = reduce ? 0 : Math.round(Math.max(240, Math.min(520, Math.abs(v) > 50 ? (left / Math.abs(v)) * 1000 * 2.2 : 460)));
+    const opts = { duration: ms, easing: EASE, fill: 'forwards' as FillMode };
+    const a1 = cur.animate([{ transform: `translateX(${dx}px)` }, { transform: `translateX(${-dir * span}px)` }], opts);
+    const a2 = next.animate([{ transform: `translateX(${dx + dir * span}px)` }, { transform: 'translateX(0)' }], opts);
+    bar.classList.remove('live');
+    select(to);
+    placeBar();
+    centerChip();
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      anim = null;
+      a1.cancel(); a2.cancel();
+      cur.style.transform = '';
+      undock(next);
+      showOnly(to);
+      // a altura muda de uma pagina para outra: anima a caixa, nao pula
+      const h1 = track.offsetHeight;
+      if (!reduce && Math.abs(h1 - h0) > 2) track.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 260, easing: EASE });
+      scrollBackIfStuck();
+    };
+    a2.onfinish = done;
+    anim = { done: () => { a1.finish(); a2.finish(); done(); } };
+  }
+  chips.forEach((c, i) => c.addEventListener('click', () => slide(i)));
+
+  // arrastar: as duas paginas seguem o dedo; no fim da lista, elastico
   const project = (v: number) => (v / 1000) * 0.998 / (1 - 0.998);
-  let drag: { x0: number; y0: number; axis: '' | 'x' | 'y'; hist: { t: number; x: number }[] } | null = null;
+  const rubber = (x: number, d: number) => (x * d * 0.55) / (d + 0.55 * Math.abs(x));
+  let drag: { x0: number; y0: number; axis: '' | 'x' | 'y'; hist: { t: number; x: number }[]; side: 0 | 1 | -1; dx: number } | null = null;
   track.addEventListener('touchstart', (e) => {
     if (!mq.matches) return;
+    anim?.done();
     const t = e.touches[0];
-    drag = { x0: t.clientX, y0: t.clientY, axis: '', hist: [{ t: e.timeStamp, x: t.clientX }] };
+    drag = { x0: t.clientX, y0: t.clientY, axis: '', hist: [{ t: e.timeStamp, x: t.clientX }], side: 0, dx: 0 };
   }, { passive: true });
   track.addEventListener('touchmove', (e) => {
     if (!drag) return;
@@ -148,35 +204,48 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     if (!drag.axis) {
       if (Math.hypot(dx, dy) < 10) return;
       drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (drag.axis === 'x') bar.classList.add('live');
     }
     if (drag.axis !== 'x') return;
     e.preventDefault();
     drag.hist.push({ t: e.timeStamp, x: t.clientX });
     if (drag.hist.length > 6) drag.hist.shift();
-    const edge = (dx > 0 && active === 0) || (dx < 0 && active === panels.length - 1);
-    const off = edge ? (dx * 0.55 * 300) / (300 + 0.55 * Math.abs(dx)) : dx;
+    const side: 0 | 1 | -1 = dx < 0 ? 1 : dx > 0 ? -1 : 0;
+    const to = active + side;
+    const has = side !== 0 && to >= 0 && to < panels.length;
+    if (drag.side !== side) {
+      if (drag.side) { const old = panels[active + drag.side]; if (old) undock(old); }
+      if (has) dock(panels[to]);
+      drag.side = side;
+    }
+    const span = pageW() + gap();
+    const off = has ? dx : rubber(dx, span);
+    drag.dx = off;
     panels[active].style.transform = `translateX(${off}px)`;
-    panels[active].style.opacity = String(1 - Math.min(0.35, Math.abs(off) / 900));
+    if (has) {
+      panels[to].style.transform = `translateX(${off + side * span}px)`;
+      barAt(active, to, Math.min(1, Math.abs(off) / span));
+    } else barAt(active, active, 0);
   }, { passive: false });
-  track.addEventListener('touchend', (e) => {
+  const end = () => {
     const d = drag; drag = null;
     if (!d || d.axis !== 'x') return;
-    const x = e.changedTouches[0].clientX;
     const a = d.hist[0], b = d.hist[d.hist.length - 1];
     const v = ((b.x - a.x) / Math.max(1, b.t - a.t)) * 1000;
-    const end = x - d.x0 + project(v);
-    const next = end < -90 ? active + 1 : end > 90 ? active - 1 : active;
-    const p = panels[active];
-    if (next !== active && next >= 0 && next < panels.length) {
-      const out = p.animate([{ transform: p.style.transform || 'none', opacity: p.style.opacity || 1 }, { transform: `translateX(${next > active ? -120 : 120}px)`, opacity: 0 }], { duration: 160, easing: 'ease-in' });
-      out.onfinish = () => go(next, next > active ? 120 : -120);
-    } else {
-      p.animate([{ transform: p.style.transform || 'none', opacity: p.style.opacity || 1 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
-      p.style.transform = ''; p.style.opacity = '';
+    const span = pageW() + gap();
+    const land = d.dx + project(v);
+    const to = active + d.side;
+    const go = d.side !== 0 && to >= 0 && to < panels.length && Math.abs(land) > span / 2 && Math.sign(land) === -d.side;
+    if (go) slide(to, d.dx, v);
+    else {
+      if (d.side) { const n = panels[active + d.side]; if (n) { n.animate([{ transform: n.style.transform }, { transform: `translateX(${d.side * span}px)` }], { duration: 380, easing: EASE }).onfinish = () => undock(n); n.style.transform = `translateX(${d.side * span}px)`; } }
+      slide(active, d.dx, v);
     }
-  });
+  };
+  track.addEventListener('touchend', end);
+  track.addEventListener('touchcancel', end);
 
-  function sync() { if (mq.matches) { panels.forEach((p, j) => p.classList.toggle('on', j === active)); placeBar(); } }
+  function sync() { if (mq.matches) { showOnly(active); placeBar(); } }
   mq.addEventListener('change', sync);
   window.addEventListener('resize', placeBar);
   document.fonts?.ready.then(placeBar);
@@ -226,7 +295,8 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     .chip-bar { position: absolute; left: 0; bottom: 8px; height: 3px; width: 40px; background: var(--laranja);
       box-shadow: 0 0 10px rgba(255, 97, 0, .55); pointer-events: none;
       transition: transform .45s cubic-bezier(.32,.72,0,1), width .45s cubic-bezier(.32,.72,0,1); }
-    .cols { display: block; touch-action: pan-y; overflow: hidden; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+    .cols { display: block; position: relative; touch-action: pan-y; overflow: hidden; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+    .chip-bar.live { transition: none; }
     .grp { display: none; will-change: transform; }
     .grp.on { display: block; }
     .grp > .sec:first-child { margin-top: 14px; }
