@@ -21,11 +21,14 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     <h2 class="display section-title">{m.title}</h2>
     <p class="lead">{m.lead}</p>
 
+    <div class="mx">
     <div class="chips" data-chips role="tablist" aria-label={m.title}>
-      {CHIPS.map((c, i) => <button type="button" role="tab" class="chip label" data-chip={i} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+      {CHIPS.map((c, i) => <button type="button" role="tab" class="chip label" data-chip={i} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="n tech" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="t">{c.label}</span></button>)}
       <span class="chip-bar" aria-hidden="true" data-chip-bar></span>
     </div>
 
+    <div class="stage" data-stage>
+    <div class="count tech" aria-hidden="true"><span data-count>01 / {String(CHIPS.length).padStart(2, '0')}</span><span class="keys">&larr; &rarr;</span></div>
     <div class="cols" data-track>
       <div>
         <div class="grp" data-grp="autorais">
@@ -76,14 +79,18 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
           <h3 class="sec label"><span>{m.sections.combos}</span></h3>
           <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
           <p class="note">{m.combosText}</p>
-          <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} class="drink-img" />
+          <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 30vw" quality={85} class="drink-img" />
         </div>
       </div>
+    </div>
+    </div>
     </div>
   </div>
 </section>
 
 <script>
+  // Desktop: indice grande a esquerda e uma categoria por vez no palco, trocada por
+  // clique, setas do teclado ou dois dedos no trackpad (ver fade()).
   // Celular: o cardapio vira paginas lado a lado, como no iPhone. So a aba ativa
   // fica no fluxo; durante o arraste a vizinha entra colada, seguindo o dedo 1:1,
   // e a barrinha laranja anda junto. Soltar: projeta o impulso (desaceleracao de
@@ -104,12 +111,26 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   const pageW = () => track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
   const gap = () => parseFloat(getComputedStyle(track).paddingLeft);
 
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+  const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  // celular: barra horizontal sob as abas; desktop: barra vertical ao lado do indice
   function barAt(from: number, to: number, p: number) {
     const a = chips[from], b = chips[to] ?? a;
-    const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p;
-    const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p;
-    bar.style.width = w + 'px';
-    bar.style.transform = `translateX(${x}px)`;
+    if (mq.matches) {
+      const w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p;
+      const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p;
+      bar.style.height = '';
+      bar.style.width = w + 'px';
+      bar.style.transform = `translateX(${x}px)`;
+    } else {
+      const h = a.offsetHeight + (b.offsetHeight - a.offsetHeight) * p;
+      const y = a.offsetTop + (b.offsetTop - a.offsetTop) * p;
+      bar.style.width = '';
+      bar.style.height = h + 'px';
+      bar.style.transform = `translateY(${y}px)`;
+    }
   }
   const placeBar = () => barAt(active, active, 0);
   function centerChip() {
@@ -129,6 +150,12 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   }
   function scrollBackIfStuck() {
     const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 56;
+    if (!mq.matches) {
+      // desktop: se o palco ja passou do topo, volta para o comeco da categoria nova
+      const top = stage.getBoundingClientRect().top;
+      if (top < hdr) window.scrollTo({ top: window.scrollY + top - hdr - 24, behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
     const line = hdr + chipsEl.offsetHeight;
     const top = track.getBoundingClientRect().top;
     if (top < line) window.scrollTo({ top: window.scrollY + top - line, behavior: 'auto' });
@@ -136,7 +163,8 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   // aba ativa ja muda no toque; o painel antigo so sai do fluxo quando o deslize acaba
   function select(i: number) {
     active = i;
-    chips.forEach((c, j) => c.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    chips.forEach((c, j) => { c.setAttribute('aria-selected', j === i ? 'true' : 'false'); c.tabIndex = j === i ? 0 : -1; });
+    countEl.textContent = `${pad2(i + 1)} / ${pad2(panels.length)}`;
   }
   const showOnly = (i: number) => panels.forEach((p, j) => p.classList.toggle('on', j === i));
 
@@ -185,7 +213,71 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     a2.onfinish = done;
     anim = { done: () => { a1.finish(); a2.finish(); done(); } };
   }
-  chips.forEach((c, i) => c.addEventListener('click', () => slide(i)));
+  // desktop: a categoria atual sai curta para o lado e some; a nova entra do outro
+  // lado, e os itens chegam em cascata. A caixa acompanha a altura nova.
+  function fade(to: number) {
+    anim?.done();
+    const from = active;
+    if (to === from) return;
+    const dir = to > from ? 1 : -1;
+    const cur = panels[from], next = panels[to];
+    const h0 = track.offsetHeight;
+    dock(cur);
+    select(to);
+    placeBar();
+    showOnly(to);
+    scrollBackIfStuck();
+    if (reduce) { undock(cur); return; }
+    const h1 = track.offsetHeight;
+    const D = 48;
+    const a1 = cur.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * D}px)`, opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    const a2 = next.animate([{ transform: `translateX(${dir * D}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 70, easing: EASE, fill: 'backwards' });
+    const a3 = [...next.querySelectorAll('li')].slice(0, 30).map((li, i) =>
+      li.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + i * 22, easing: EASE, fill: 'backwards' }));
+    const ah = Math.abs(h1 - h0) > 2 ? track.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: EASE }) : null;
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      anim = null;
+      a1.cancel();
+      undock(cur);
+    };
+    a1.onfinish = done;
+    anim = { done: () => { a2.finish(); a3.forEach((a) => a.finish()); ah?.finish(); done(); } };
+  }
+  const go = (i: number) => (mq.matches ? slide(i) : fade(i));
+  chips.forEach((c, i) => c.addEventListener('click', () => go(i)));
+
+  // teclado: setas andam pelas abas (padrao de tablist), Home/End vao para as pontas
+  chipsEl.addEventListener('keydown', (e) => {
+    const k = e.key;
+    let t = -1;
+    if (k === 'ArrowRight' || k === 'ArrowDown') t = Math.min(panels.length - 1, active + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') t = Math.max(0, active - 1);
+    else if (k === 'Home') t = 0;
+    else if (k === 'End') t = panels.length - 1;
+    if (t < 0) return;
+    e.preventDefault();
+    go(t);
+    chips[t].focus({ preventScroll: true });
+  });
+
+  // trackpad: dois dedos para o lado viram a categoria; a inercia nao vira varias
+  let wAcc = 0, wLock = false, wT = 0;
+  track.addEventListener('wheel', (e) => {
+    if (mq.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    clearTimeout(wT);
+    wT = window.setTimeout(() => { wAcc = 0; wLock = false; }, 240);
+    if (wLock) return;
+    wAcc += e.deltaX;
+    if (Math.abs(wAcc) > 60) {
+      wLock = true;
+      const t = active + Math.sign(wAcc);
+      if (t >= 0 && t < panels.length) go(t);
+    }
+  }, { passive: false });
 
   // arrastar: as duas paginas seguem o dedo; no fim da lista, elastico
   const project = (v: number) => (v / 1000) * 0.998 / (1 - 0.998);
@@ -245,7 +337,12 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   track.addEventListener('touchend', end);
   track.addEventListener('touchcancel', end);
 
-  function sync() { if (mq.matches) { showOnly(active); placeBar(); } }
+  function sync() {
+    anim?.done();
+    showOnly(active);
+    chipsEl.setAttribute('aria-orientation', mq.matches ? 'horizontal' : 'vertical');
+    placeBar();
+  }
   mq.addEventListener('change', sync);
   window.addEventListener('resize', placeBar);
   document.fonts?.ready.then(placeBar);
@@ -256,7 +353,9 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   .menu { background: #ececea; color: var(--preto); padding-top: 0; }
   .band { height: 22px; margin-bottom: clamp(72px, 10vw, 140px); }
   .lead { font-size: clamp(18px, 1.8vw, 22px); max-width: 52ch; margin: 22px 0 50px; }
-  .cols { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: start; }
+  .cols { display: block; position: relative; overflow: hidden; }
+  .grp { display: none; }
+  .grp.on { display: block; }
   .sec { display: flex; align-items: center; gap: 10px; background: #dcdcda; padding: 8px 12px; font-size: 15px; margin: 36px 0 6px; }
   .sec::before { content: ''; width: 5px; height: 18px; background: var(--laranja); }
   .items { list-style: none; padding: 0; margin: 0; }
@@ -277,9 +376,47 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   .flavors small { font-size: 13.5px; line-height: 1.35; opacity: .78; }
   .drink-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; margin-top: 30px; }
   @media (max-width: 560px) { .flavors { grid-template-columns: 1fr; } }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
-  .chips { display: none; }
+  /* desktop: indice grande a esquerda, uma categoria por vez no palco */
+  @media (min-width: 861px) {
+    .mx { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: stretch; }
+    .chips { align-self: start; position: sticky; top: calc(var(--hdr, 64px) + 28px); display: flex; flex-direction: column; padding-left: 22px; border-left: 1px solid rgba(18,18,18,.16); }
+    .chip { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 14px; padding: 9px 0; color: rgba(18,18,18,.32);
+      transition: color .25s ease, transform .45s cubic-bezier(.32,.72,0,1); }
+    .chip .n { font-size: 11px; letter-spacing: .12em; min-width: 2.6ch; color: inherit; transition: color .25s ease; }
+    .chip .t { font-family: var(--display); font-variation-settings: 'wdth' 125, 'wght' 850; font-weight: 900; text-transform: uppercase;
+      font-size: clamp(19px, 1.85vw, 27px); line-height: 1.02; letter-spacing: -.01em; }
+    .chip:hover { color: rgba(18,18,18,.68); transform: translateX(4px); }
+    .chip:active { transform: translateX(6px) scale(.98); transition-duration: .1s; }
+    .chip[aria-selected='true'] { color: var(--preto); transform: translateX(10px); }
+    .chip[aria-selected='true'] .n { color: var(--laranja); }
+    .chip:focus-visible { outline: 2px solid var(--laranja); outline-offset: 4px; }
+    .chip-bar { position: absolute; left: -2px; top: 0; width: 3px; height: 30px; background: var(--laranja);
+      box-shadow: 0 0 12px rgba(255, 97, 0, .6); pointer-events: none;
+      transition: transform .5s cubic-bezier(.32,.72,0,1), height .5s cubic-bezier(.32,.72,0,1); }
+    .count { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(18,18,18,.55);
+      padding-bottom: 14px; margin-bottom: 26px; border-bottom: 2px solid var(--preto); }
+    .count [data-count] { color: var(--preto); }
+    .keys { letter-spacing: .3em; }
+    .cols { overscroll-behavior-x: contain; }
+    .grp > .sec:first-child { margin-top: 0; }
+    .items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+    .items.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .note { max-width: 60ch; }
+    .pizza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pizza :global(img) { height: 100%; aspect-ratio: auto; min-height: 360px; }
+    .pizza-body { padding: 30px 32px 34px; align-self: center; }
+    .grp[data-grp='combos'].on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 44px; align-items: start; }
+    .grp[data-grp='combos'] > :not(.drink-img) { grid-column: 1; }
+    .grp[data-grp='combos'] .items.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grp[data-grp='combos'] .drink-img { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+  }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .pizza { grid-template-columns: 1fr; }
+    .pizza :global(img) { aspect-ratio: 3 / 2; min-height: 0; }
+    .flavors { grid-template-columns: 1fr; }
+  }
   @media (max-width: 860px) {
+    .chip .n { display: none; }
     .lead { margin-bottom: 26px; }
     .chips {
       display: flex; gap: 2px; position: sticky; top: var(--hdr, 56px); z-index: 5;
@@ -295,10 +432,10 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     .chip-bar { position: absolute; left: 0; bottom: 8px; height: 3px; width: 40px; background: var(--laranja);
       box-shadow: 0 0 10px rgba(255, 97, 0, .55); pointer-events: none;
       transition: transform .45s cubic-bezier(.32,.72,0,1), width .45s cubic-bezier(.32,.72,0,1); }
-    .cols { display: block; position: relative; touch-action: pan-y; overflow: hidden; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+    .count { display: none; }
+    .cols { touch-action: pan-y; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
     .chip-bar.live { transition: none; }
-    .grp { display: none; will-change: transform; }
-    .grp.on { display: block; }
+    .grp { will-change: transform; }
     .grp > .sec:first-child { margin-top: 14px; }
     .grp .pizza { margin: 14px 0 0; }
   }
