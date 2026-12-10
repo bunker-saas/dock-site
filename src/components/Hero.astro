@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { t, type Locale } from '../i18n/dict';
+import { t, CONTACT, type Locale } from '../i18n/dict';
 import luz from '../assets/photos/hero-luz.jpg';
 import listening from '../assets/photos/listening.jpg';
 import pista from '../assets/photos/pista-cheia.jpg';
@@ -11,6 +11,7 @@ import rio from '../assets/photos/rio-skyline.jpg';
 interface Props { locale: Locale; variant: 'a' | 'b' | 'c' }
 const { locale, variant } = Astro.props;
 const h = t(locale).hero;
+const nextCfg = { api: `${CONTACT.apiBase}/site/agenda`, locale: locale === 'pt' ? 'pt-BR' : 'en-GB', buy: h.nextBuy, more: h.nextMore };
 ---
 
 {variant === 'a' && (
@@ -73,6 +74,16 @@ const h = t(locale).hero;
           <span class="label">ZONE <b class="accent">B-01</b></span>
         </div>
       </div>
+      <a class="b-next" data-next href="#agenda" hidden>
+        <span class="bn-img"><img class="fl-bg" data-next-bg alt="" aria-hidden="true" /><img class="fl" data-next-img alt="" /></span>
+        <span class="bn-body">
+          <span class="tech bn-k">{h.nextLabel}</span>
+          <span class="label bn-when" data-next-when></span>
+          <b class="display bn-name" data-next-name></b>
+          <span class="label bn-cta" data-next-cta>{h.nextMore}</span>
+        </span>
+      </a>
+      <script type="application/json" data-next-cfg set:html={JSON.stringify(nextCfg)} />
     </div>
   </section>
 )}
@@ -101,6 +112,37 @@ const h = t(locale).hero;
     </div>
   </section>
 )}
+
+<script>
+  // Desktop: o hero mostra a proxima noite da agenda (mesma resposta que a secao
+  // Agenda usa; a primeira que pedir guarda a promessa para a outra).
+  type Ev = { name: string; startsAt: string; coverUrl: string | null; ticketUrl: string | null };
+  const box = document.querySelector<HTMLAnchorElement>('[data-next]');
+  const cfgEl = document.querySelector('[data-next-cfg]');
+  if (box && cfgEl) {
+    const cfg = JSON.parse(cfgEl.textContent || '{}');
+    const w = window as unknown as { __dockAgenda?: Promise<{ upcoming: Ev[]; past: Ev[] }> };
+    w.__dockAgenda ??= fetch(cfg.api, { credentials: 'omit' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    w.__dockAgenda.then((d) => {
+      const e = d.upcoming[0];
+      if (!e) return;
+      const f = new Intl.DateTimeFormat(cfg.locale, { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      box.querySelector('[data-next-when]')!.textContent = f.format(new Date(e.startsAt)).replace(',', ' ·');
+      box.querySelector('[data-next-name]')!.textContent = e.name;
+      if (e.coverUrl) {
+        box.querySelector<HTMLImageElement>('[data-next-img]')!.src = e.coverUrl;
+        box.querySelector<HTMLImageElement>('[data-next-bg]')!.src = e.coverUrl;
+      } else box.querySelector<HTMLElement>('.bn-img')!.remove();
+      if (e.ticketUrl) {
+        box.href = e.ticketUrl;
+        box.target = '_blank';
+        box.rel = 'noopener';
+        box.querySelector('[data-next-cta]')!.textContent = cfg.buy;
+      }
+      box.hidden = false;
+    }).catch(() => {});
+  }
+</script>
 
 <style>
   /* ---------- A: MANIFESTO (documento claro, como a carta) ---------- */
@@ -151,6 +193,26 @@ const h = t(locale).hero;
   @media (max-width: 380px) { .b-bottom .plate { font-size: 10px; letter-spacing: .12em; white-space: nowrap; } }
   /* desktop: a foto cresce ancorada a esquerda para a placa D.O.C.K. ir para a direita, longe do titulo */
   @media (min-width: 901px) { .b-bg { width: 158%; max-width: none; right: auto; object-position: 0% 56%; } }
+  .b-next { display: none; }
+  /* desktop largo: cartao da proxima noite no canto, abaixo da placa D.O.C.K. da foto */
+  @media (min-width: 1101px) {
+    .b-in { position: relative; }
+    .b-next:not([hidden]) { position: absolute; right: var(--pad); bottom: 118px; z-index: 5; display: flex; gap: 18px; align-items: stretch;
+      width: min(400px, 32vw); padding: 14px; background: rgba(18,18,18,.92); border-top: 4px solid var(--laranja); color: var(--gelo); text-decoration: none;
+      animation: bn-in .7s .4s cubic-bezier(.22,.8,.24,1) backwards; transition: transform .35s cubic-bezier(.32,.72,0,1), background .25s; }
+    .b-next:hover { transform: translateY(-4px); background: #121212; }
+    .b-next:active { transform: scale(.98); transition-duration: .1s; }
+    .bn-img { position: relative; flex: none; width: 104px; aspect-ratio: 4 / 5; overflow: hidden; background: var(--preto); }
+    .bn-img .fl { position: relative; width: 100%; height: 100%; object-fit: contain; }
+    .bn-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 2px 0; }
+    .bn-k { font-size: 10px; color: var(--laranja); }
+    .bn-when { font-size: 12px; letter-spacing: .1em; opacity: .8; }
+    .bn-name { font-size: 20px; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+    .bn-cta { margin-top: auto; font-size: 13px; letter-spacing: .14em; color: var(--laranja); }
+    .b-next:hover .bn-cta { color: var(--gelo); }
+  }
+  @keyframes bn-in { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .b-next:not([hidden]) { animation: none; } }
   .b-sub { font-size: clamp(15px, 1.6vw, 20px); max-width: 44ch; margin: 0; }
   .b-cta { display: flex; gap: 12px; flex-wrap: wrap; }
   .b-foot { display: flex; align-items: center; gap: 22px; margin-top: 18px; font-size: 15px; }

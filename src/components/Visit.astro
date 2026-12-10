@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { t, CONTACT, type Locale } from '../i18n/dict';
+import noite from '../assets/photos/casarao-noite.jpg';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const d = t(locale);
@@ -9,6 +11,7 @@ const v = d.visit;
   <div class="wrap">
     <div class="eyebrow tech">{v.eyebrow}</div>
     <h2 class="display section-title">{v.title}</h2>
+    <div class="v-main">
     <div class="grid">
       <div class="cell">
         <span class="tech accent">{v.address[1]}</span>
@@ -31,6 +34,8 @@ const v = d.visit;
         <p>{v.age}</p>
       </div>
     </div>
+    <figure class="v-ph"><Image src={noite} alt="" widths={[600, 1000, 1400]} sizes="45vw" quality={82} /></figure>
+    </div>
   </div>
 </section>
 
@@ -52,6 +57,7 @@ const v = d.visit;
       <hr class="rule" />
       <span class="label">ZONE <b class="accent">B-01</b></span>
     </div>
+    <img src="/brand/logo-horizontal-branca.png" alt="" aria-hidden="true" width="1200" height="287" class="ftr-mark" loading="lazy" />
     <p class="legal">{CONTACT.company} · CNPJ {CONTACT.cnpj} · © {new Date().getFullYear()} · {d.footer.rights}</p>
   </div>
 </footer>
@@ -82,4 +88,24 @@ const v = d.visit;
   .ftr-line .rule { flex: 1; }
   .legal { grid-column: 1 / -1; font-size: 13px; opacity: .55; margin: 0; }
   @media (max-width: 700px) { .ftr-in { grid-template-columns: 1fr; } }
+  .v-ph, .ftr-mark { display: none; }
+  /* desktop: a ficha de chegada. Cada informacao numa linha (rotulo a esquerda,
+     valor grande a direita) e, ao lado, o casarao a noite como voce vai encontrar. */
+  @media (min-width: 1001px) {
+    .v-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(40px, 5vw, 80px); align-items: stretch; margin-top: 46px; }
+    .grid { grid-template-columns: 1fr; gap: 0; margin-top: 0; align-content: start; }
+    .cell { background: none; display: grid; grid-template-columns: 170px minmax(0, 1fr); column-gap: 28px; row-gap: 6px; padding: 26px 0; border-top: 2px solid rgba(224,224,224,.14); }
+    .cell:last-child { border-bottom: 2px solid rgba(224,224,224,.14); }
+    .cell > .tech { grid-row: 1 / span 3; padding-top: 6px; }
+    .cell > :not(.tech) { grid-column: 2; }
+    .cell p { font-size: 19px; }
+    .cell p.label { font-size: 17px; letter-spacing: .1em; }
+    .cell .big { font-size: clamp(22px, 2vw, 30px); margin-bottom: 18px; }
+    .cell .btn, .cell .copy { margin-top: 0; justify-self: start; }
+    .v-ph { display: block; margin: 0; position: relative; overflow: hidden; background: var(--preto); }
+    .v-ph :global(img) { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 50% 60%; display: block; }
+    .ftr-in { grid-template-columns: 1fr 1fr; }
+    .ftr-logo { display: none; }
+    .ftr-mark { display: block; grid-column: 1 / -1; width: 100%; height: auto; opacity: .92; margin: 26px 0 4px; }
+  }
 </style>

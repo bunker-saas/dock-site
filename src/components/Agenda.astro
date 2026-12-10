@@ -38,6 +38,10 @@ const cfg = {
       <div class="past-head">
         <h3 class="label past-title">{a.pastTitle}</h3>
         <span class="tech past-hint">{a.pastHint}</span>
+        <div class="past-nav">
+          <button type="button" data-past-prev aria-label={a.prev}>‹</button>
+          <button type="button" data-past-next aria-label={a.next}>›</button>
+        </div>
       </div>
       <div class="past" data-agenda-past></div>
     </div>
@@ -222,13 +226,27 @@ const cfg = {
   };
   fig.addEventListener('pointerup', release);
   fig.addEventListener('pointercancel', release);
+  // desktop: flyers que ja passaram numa esteira; as setas andam meia esteira
+  const pPrev = document.querySelector<HTMLButtonElement>('[data-past-prev]')!;
+  const pNext = document.querySelector<HTMLButtonElement>('[data-past-next]')!;
+  function railArrows() {
+    pPrev.disabled = past.scrollLeft < 4;
+    pNext.disabled = past.scrollLeft + past.clientWidth > past.scrollWidth - 4;
+  }
+  const step = (dir: number) => past.scrollBy({ left: dir * past.clientWidth * 0.6, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  pPrev.addEventListener('click', () => step(-1));
+  pNext.addEventListener('click', () => step(1));
+  past.addEventListener('scroll', railArrows, { passive: true });
+  window.addEventListener('resize', railArrows);
   document.querySelector('#agenda')!.addEventListener('click', (ev) => {
     const b = (ev.target as Element).closest<HTMLElement>('[data-open]');
     if (b) open(Number(b.dataset.open));
   });
 
-  fetch(cfg.api, { credentials: 'omit' })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  // mesma resposta que o hero usa para a proxima noite: um pedido so
+  const w = window as unknown as { __dockAgenda?: Promise<{ upcoming: Ev[]; past: Ev[] }> };
+  w.__dockAgenda ??= fetch(cfg.api, { credentials: 'omit' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  w.__dockAgenda
     .then((data: { upcoming: Ev[]; past: Ev[] }) => {
       const upCovers = data.upcoming.filter((e) => e.coverUrl);
       const pastCovers = data.past.filter((e) => e.coverUrl);
@@ -239,6 +257,7 @@ const cfg = {
       if (pastCovers.length) {
         past.innerHTML = pastCovers.map((e, i) => pastItem(e, upCovers.length + i)).join('');
         pastWrap.hidden = false;
+        railArrows();
       }
     })
     .catch(() => { up.innerHTML = `<p class="status">${esc(cfg.error)}</p>`; });
@@ -290,6 +309,21 @@ const cfg = {
   .past :global(.pf-flag) { font-family: var(--display); font-variation-settings: 'wdth' 150, 'wght' 900; font-size: 13px; background: var(--laranja); color: var(--preto); padding: 3px 6px; }
   .past :global(.pf-cap) { font-family: var(--label); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; opacity: .75; line-height: 1.35; }
 
+  .past-nav { display: none; }
+  @media (min-width: 861px) {
+    .past { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 5 * 16px) / 6.4); gap: 16px;
+      overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
+    .past::-webkit-scrollbar { display: none; }
+    .past :global(.pf) { scroll-snap-align: start; }
+    .past-nav { display: flex; gap: 8px; margin-left: auto; }
+    .past-nav button { all: unset; cursor: pointer; width: 46px; height: 46px; display: grid; place-items: center; font-family: var(--label); font-size: 30px; line-height: 1;
+      color: var(--gelo); border: 2px solid rgba(224,224,224,.35); transition: color .2s, border-color .2s, transform .12s ease-out, opacity .2s; }
+    .past-nav button:hover { color: var(--laranja); border-color: var(--laranja); }
+    .past-nav button:active { transform: scale(.94); }
+    .past-nav button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 3px; }
+    .past-nav button:disabled { opacity: .25; cursor: default; color: var(--gelo); border-color: rgba(224,224,224,.35); }
+    .past-head { align-items: center; }
+  }
   .stamps-wrap { margin-top: 90px; border-top: 1px solid rgba(224,224,224,.14); padding-top: 46px; }
   .stamps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
   .stamps-title { font-size: 15px; margin: 0; opacity: .8; }

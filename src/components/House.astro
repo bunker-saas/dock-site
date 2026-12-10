@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { t, type Locale } from '../i18n/dict';
 import fachada from '../assets/photos/fachada-golden.jpg';
 import placa from '../assets/photos/placa-patrimonio.jpg';
-import noite from '../assets/photos/casarao-noite.jpg';
+import noite from '../assets/photos/pista-3.jpg';
 import rio from '../assets/photos/rio-skyline.jpg';
 import arcos from '../assets/photos/arcos-chevron.jpg';
 import dj from '../assets/photos/dj-arcos.jpg';
@@ -53,4 +53,17 @@ const h = t(Astro.props.locale).house;
   .gallery :global(.full) { grid-column: 1 / -1; aspect-ratio: 21 / 8; }
   .credit { margin-top: 16px; font-size: 11px; opacity: .6; }
   @media (max-width: 900px) { .top { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; } }
+  /* desktop: titulo em ate tres linhas e os numeros da casa em destaque */
+  @media (min-width: 901px) {
+    .top { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(40px, 5vw, 80px); align-items: end; }
+    .section-title { font-size: clamp(32px, 3.3vw, 50px); max-width: none; text-wrap: balance; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 0; margin-top: 48px; border-top: 2px solid rgba(224,224,224,.16); }
+    .facts > div { padding: 18px 28px 0 0; }
+    .facts > div + div { padding-left: 28px; border-left: 2px solid rgba(224,224,224,.16); }
+    .facts dt { font-size: 11px; }
+    .facts dd { font-family: var(--display); font-variation-settings: 'wdth' 112, 'wght' 900; font-weight: 900; font-size: clamp(22px, 2.2vw, 34px); line-height: 1; letter-spacing: -.01em; margin-top: 10px; }
+    .facts > div + div:last-child { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 2px solid rgba(224,224,224,.16); margin-top: 18px; }
+    .facts > div:last-child dd { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.3; font-family: var(--label); letter-spacing: .1em; }
+    .top :global(.hero-img) { aspect-ratio: 4 / 5; }
+  }
 </style>
