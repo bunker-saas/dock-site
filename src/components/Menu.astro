@@ -3,16 +3,29 @@ import { Image } from 'astro:assets';
 import { t, type Locale } from '../i18n/dict';
 import { AUTORAIS, HERO_DRINKS, DRINKS, SEM_ALCOOL, DOSES, GARRAFAS, CERVEJAS, PIZZAS, COOKIES } from '../data/menu';
 import pizza from '../assets/photos/pizza.jpg';
-import drink from '../assets/photos/aperol.jpg';
+import aperol from '../assets/photos/aperol.jpg';
+import drinkEscuro from '../assets/photos/drink-escuro.jpg';
+import drinkMao from '../assets/photos/drink-mao.jpg';
+import listening from '../assets/photos/listening.jpg';
+import vitral from '../assets/photos/vitral.jpg';
+import arcos from '../assets/photos/arcos-chevron.jpg';
+import djLuz from '../assets/photos/dj-luz.jpg';
+import pista from '../assets/photos/pista-cheia.jpg';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const m = t(locale).menu;
 const desc = (i: { pt?: string; en?: string }) => (locale === 'pt' ? i.pt : i.en);
-// Abas do cardapio no celular: mesma ordem dos grupos no HTML.
+// Abas do cardapio: mesma ordem dos grupos no HTML. `q` = quantos itens o lote tem
+// (o indice do desktop mostra, como num manifesto de carga).
+const Q = { autorais: AUTORAIS.length, heroDrinks: HERO_DRINKS.length, drinks: DRINKS.length, semAlcool: SEM_ALCOOL.length, pizza: PIZZAS.length, cookies: COOKIES.length, doses: DOSES.length, cervejas: CERVEJAS.length, combos: GARRAFAS.length };
 const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cookies', 'doses', 'cervejas', 'combos'] as const).map((k) => ({
   key: k,
+  q: Q[k],
   label: k === 'heroDrinks' ? 'Hero Drinks' : k === 'pizza' ? 'Pizza' : k === 'cervejas' ? m.sections.cervejas.split(' ')[0] : m.sections[k],
 }));
+// Foto ao lado de cada lote no desktop (no celular so a de combos aparece, como antes)
+const PH = { autorais: drinkEscuro, heroDrinks: drinkMao, drinks: listening, semAlcool: vitral, cookies: arcos, doses: djLuz, cervejas: pista, combos: aperol };
+const phSizes = '(max-width: 860px) 100vw, 26vw';
 ---
 <section id="cardapio" class="section menu grain">
   <div class="hazard band" aria-hidden="true"></div>
@@ -23,36 +36,45 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
 
     <div class="mx">
     <div class="chips" data-chips role="tablist" aria-label={m.title}>
-      {CHIPS.map((c, i) => <button type="button" role="tab" class="chip label" data-chip={i} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="n tech" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="t">{c.label}</span></button>)}
+      {CHIPS.map((c, i) => <button type="button" role="tab" class="chip label" data-chip={i} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="n tech" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="t">{c.label}</span><span class="q tech" aria-hidden="true">{c.q}</span></button>)}
       <span class="chip-bar" aria-hidden="true" data-chip-bar></span>
     </div>
 
     <div class="stage" data-stage>
     <div class="count tech" aria-hidden="true"><span data-count>01 / {String(CHIPS.length).padStart(2, '0')}</span><span class="keys">&larr; &rarr;</span></div>
     <div class="cols" data-track>
-      <div>
         <div class="grp" data-grp="autorais">
-          <h3 class="sec label"><span>{m.sections.autorais}</span></h3>
-          <ul class="items">{AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.autorais}</span></h3>
+            <ul class="items">{AUTORAIS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.autorais} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="heroDrinks">
-          <h3 class="sec label"><span>{m.sections.heroDrinks}</span></h3>
-          <p class="note">{m.heroNote}</p>
-          <ul class="items">{HERO_DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.heroDrinks}</span></h3>
+            <p class="note">{m.heroNote}</p>
+            <ul class="items">{HERO_DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.heroDrinks} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="drinks">
-          <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
-          <ul class="items">{DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.drinks}</span></h3>
+            <ul class="items">{DRINKS.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.drinks} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="semAlcool">
-          <h3 class="sec label"><span>{m.sections.semAlcool}</span></h3>
-          <ul class="items">{SEM_ALCOOL.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.semAlcool}</span></h3>
+            <ul class="items">{SEM_ALCOOL.map((i) => <li><b>{i.name}</b><small>{desc(i)}</small></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.semAlcool} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
-      </div>
-      <div>
         <div class="grp" data-grp="pizza">
           <div class="pizza">
-            <Image src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 900px) 100vw, 45vw" quality={85} />
+            <Image src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 860px) 100vw, 36vw" quality={85} />
             <div class="pizza-body">
               <span class="tech accent">{m.pizzaNote}</span>
               <h3 class="display pizza-title">{m.pizzaTitle}</h3>
@@ -62,26 +84,36 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
           </div>
         </div>
         <div class="grp" data-grp="cookies">
-          <h3 class="sec label"><span>{m.sections.cookies}</span></h3>
-          <ul class="items compact">{COOKIES.map((c) => <li><b>{c}</b></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.cookies}</span></h3>
+            <ul class="items compact">{COOKIES.map((c) => <li><b>{c}</b></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.cookies} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="doses">
-          <h3 class="sec label"><span>{m.sections.doses}</span></h3>
-          <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.doses}</span></h3>
+            <ul class="items compact">{DOSES.map((i) => <li><b>{i.name}</b></li>)}</ul>
+          </div>
+          <figure class="ph"><Image src={PH.doses} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="cervejas">
-          <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
-          <ul class="items compact">{CERVEJAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
-          <h3 class="sec label"><span>{m.sections.soft}</span></h3>
-          <p class="note">{m.softText}</p>
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.cervejas}</span></h3>
+            <ul class="items compact">{CERVEJAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
+            <h3 class="sec label"><span>{m.sections.soft}</span></h3>
+            <p class="note">{m.softText}</p>
+          </div>
+          <figure class="ph"><Image src={PH.cervejas} alt="" widths={[400, 700]} sizes={phSizes} quality={82} /></figure>
         </div>
         <div class="grp" data-grp="combos">
-          <h3 class="sec label"><span>{m.sections.combos}</span></h3>
-          <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
-          <p class="note">{m.combosText}</p>
-          <Image src={drink} alt="" widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 30vw" quality={85} class="drink-img" />
+          <div class="body">
+            <h3 class="sec label"><span>{m.sections.combos}</span></h3>
+            <ul class="items compact">{GARRAFAS.map((i) => <li><b>{i.name}</b></li>)}</ul>
+            <p class="note">{m.combosText}</p>
+          </div>
+          <figure class="ph"><Image src={PH.combos} alt="" widths={[400, 700, 1000]} sizes={phSizes} quality={85} /></figure>
         </div>
-      </div>
     </div>
     </div>
     </div>
@@ -234,6 +266,8 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     const a2 = next.animate([{ transform: `translateX(${dir * D}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 70, easing: EASE, fill: 'backwards' });
     const a3 = [...next.querySelectorAll('li')].slice(0, 30).map((li, i) =>
       li.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + i * 22, easing: EASE, fill: 'backwards' }));
+    const ph = next.querySelector<HTMLElement>('.ph img, .pizza img');
+    const a4 = ph?.animate([{ transform: 'scale(1.08)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: 60, easing: EASE, fill: 'backwards' });
     const ah = Math.abs(h1 - h0) > 2 ? track.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: EASE }) : null;
     let finished = false;
     const done = () => {
@@ -244,10 +278,14 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
       undock(cur);
     };
     a1.onfinish = done;
-    anim = { done: () => { a2.finish(); a3.forEach((a) => a.finish()); ah?.finish(); done(); } };
+    anim = { done: () => { a2.finish(); a3.forEach((a) => a.finish()); a4?.finish(); ah?.finish(); done(); } };
   }
   const go = (i: number) => (mq.matches ? slide(i) : fade(i));
-  chips.forEach((c, i) => c.addEventListener('click', () => go(i)));
+  chips.forEach((c, i) => {
+    c.addEventListener('click', () => go(i));
+    // mouse em cima do lote: ja baixa a foto dele, para entrar pronta no clique
+    c.addEventListener('pointerenter', () => panels[i].querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }), { once: true });
+  });
 
   // teclado: setas andam pelas abas (padrao de tablist), Home/End vao para as pontas
   chipsEl.addEventListener('keydown', (e) => {
@@ -357,7 +395,7 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   .grp { display: none; }
   .grp.on { display: block; }
   .sec { display: flex; align-items: center; gap: 10px; background: #dcdcda; padding: 8px 12px; font-size: 15px; margin: 36px 0 6px; }
-  .sec::before { content: ''; width: 5px; height: 18px; background: var(--laranja); }
+  .sec::before { content: ''; flex: none; width: 5px; height: 18px; background: var(--laranja); }
   .items { list-style: none; padding: 0; margin: 0; }
   .items li { display: flex; flex-direction: column; padding: 12px 4px; border-bottom: 1px solid rgba(18,18,18,.15); }
   .items b { font-family: var(--label); font-weight: 700; font-size: 18px; letter-spacing: .06em; }
@@ -374,49 +412,70 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
   .flavors b { font-size: 16px; }
   .flavors b::before { content: '/// '; color: var(--laranja); }
   .flavors small { font-size: 13.5px; line-height: 1.35; opacity: .78; }
-  .drink-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; margin-top: 30px; }
+  .ph { display: none; margin: 0; background: var(--preto); overflow: hidden; }
+  .ph :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
   @media (max-width: 560px) { .flavors { grid-template-columns: 1fr; } }
-  /* desktop: indice grande a esquerda, uma categoria por vez no palco */
+
+  /* desktop: o manifesto. Indice de lotes a esquerda (numero, nome, quantidade);
+     no palco, uma ficha por vez: nome do lote enorme, os itens e a foto da casa
+     presa ao lado enquanto a lista rola. */
   @media (min-width: 861px) {
-    .mx { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: stretch; }
+    .mx { display: grid; grid-template-columns: minmax(250px, 330px) minmax(0, 1fr); gap: clamp(36px, 4.6vw, 76px); align-items: stretch; }
     .chips { align-self: start; position: sticky; top: calc(var(--hdr, 64px) + 28px); display: flex; flex-direction: column; padding-left: 22px; border-left: 1px solid rgba(18,18,18,.16); }
     .chip { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 14px; padding: 9px 0; color: rgba(18,18,18,.32);
       transition: color .25s ease, transform .45s cubic-bezier(.32,.72,0,1); }
     .chip .n { font-size: 11px; letter-spacing: .12em; min-width: 2.6ch; color: inherit; transition: color .25s ease; }
     .chip .t { font-family: var(--display); font-variation-settings: 'wdth' 125, 'wght' 850; font-weight: 900; text-transform: uppercase;
-      font-size: clamp(19px, 1.85vw, 27px); line-height: 1.02; letter-spacing: -.01em; }
+      font-size: clamp(17px, 1.55vw, 23px); line-height: 1.02; letter-spacing: -.01em; }
+    .chip .q { margin-left: auto; padding-left: 12px; font-size: 11px; letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: transform .45s cubic-bezier(.32,.72,0,1); }
     .chip:hover { color: rgba(18,18,18,.68); transform: translateX(4px); }
+    .chip:hover .q { transform: translateX(-4px); }
     .chip:active { transform: translateX(6px) scale(.98); transition-duration: .1s; }
     .chip[aria-selected='true'] { color: var(--preto); transform: translateX(10px); }
+    .chip[aria-selected='true'] .q { transform: translateX(-10px); }
     .chip[aria-selected='true'] .n { color: var(--laranja); }
     .chip:focus-visible { outline: 2px solid var(--laranja); outline-offset: 4px; }
     .chip-bar { position: absolute; left: -2px; top: 0; width: 3px; height: 30px; background: var(--laranja);
       box-shadow: 0 0 12px rgba(255, 97, 0, .6); pointer-events: none;
       transition: transform .5s cubic-bezier(.32,.72,0,1), height .5s cubic-bezier(.32,.72,0,1); }
     .count { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(18,18,18,.55);
-      padding-bottom: 14px; margin-bottom: 26px; border-bottom: 2px solid var(--preto); }
+      padding-bottom: 14px; margin-bottom: 34px; border-bottom: 2px solid var(--preto); }
     .count [data-count] { color: var(--preto); }
     .keys { letter-spacing: .3em; }
-    .cols { overscroll-behavior-x: contain; }
-    .grp > .sec:first-child { margin-top: 0; }
-    .items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
-    .items.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols { overflow: clip; overscroll-behavior-x: contain; }
+
+    .grp.on { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 34%, 360px); column-gap: clamp(28px, 3.6vw, 56px); align-items: start; }
+    .grp[data-grp='pizza'].on { display: block; }
+    .body > .sec:first-child { display: block; background: none; padding: 0; margin: 0 0 22px; font-family: var(--display);
+      font-variation-settings: 'wdth' 112, 'wght' 900; font-weight: 900; font-size: clamp(34px, 3.3vw, 54px); line-height: .94; letter-spacing: -.015em; text-wrap: balance; }
+    .body > .sec:first-child::before { display: block; width: 48px; height: 6px; margin-bottom: 20px; }
+    .body > .note:nth-child(2) { font-size: 19px; margin: -4px 0 20px; max-width: 44ch; }
+    .items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+    .items li { gap: 4px; }
+    .items small { font-size: 16px; line-height: 1.4; text-transform: none; letter-spacing: 0; color: #3a3a3a; }
+    .grp[data-grp='autorais'] .items { grid-template-columns: 1fr; }
+    .grp[data-grp='autorais'] .items li { padding: 22px 0 24px; gap: 8px; }
+    .grp[data-grp='autorais'] .items b { font-family: var(--display); font-variation-settings: 'wdth' 125, 'wght' 850; font-weight: 900;
+      font-size: clamp(24px, 2.3vw, 34px); line-height: 1; letter-spacing: 0; }
+    .grp[data-grp='autorais'] .items small { font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--preto); max-width: 44ch; }
     .note { max-width: 60ch; }
-    .pizza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .pizza :global(img) { height: 100%; aspect-ratio: auto; min-height: 360px; }
-    .pizza-body { padding: 30px 32px 34px; align-self: center; }
-    .grp[data-grp='combos'].on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 44px; align-items: start; }
-    .grp[data-grp='combos'] > :not(.drink-img) { grid-column: 1; }
-    .grp[data-grp='combos'] .items.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grp[data-grp='combos'] .drink-img { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+    .ph { display: block; position: sticky; top: calc(var(--hdr, 64px) + 28px); }
+    .ph :global(img) { aspect-ratio: 3 / 4; }
+
+    .pizza :global(img) { aspect-ratio: 21 / 9; object-position: 50% 62%; }
+    .pizza-body { padding: 34px clamp(28px, 3vw, 44px) 40px; }
+    .pizza-title { font-size: clamp(26px, 2.6vw, 40px); line-height: .98; text-wrap: balance; }
+    .pizza-lead { font-size: 17px; max-width: 56ch; margin-bottom: 26px; }
+    .flavors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
+    .flavors small { font-size: 14.5px; }
   }
   @media (min-width: 861px) and (max-width: 1100px) {
-    .pizza { grid-template-columns: 1fr; }
-    .pizza :global(img) { aspect-ratio: 3 / 2; min-height: 0; }
-    .flavors { grid-template-columns: 1fr; }
+    .grp.on { grid-template-columns: minmax(0, 1fr) 30%; }
+    .items { grid-template-columns: 1fr; }
+    .flavors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 860px) {
-    .chip .n { display: none; }
+    .chip .n, .chip .q { display: none; }
     .lead { margin-bottom: 26px; }
     .chips {
       display: flex; gap: 2px; position: sticky; top: var(--hdr, 56px); z-index: 5;
@@ -436,7 +495,8 @@ const CHIPS = (['autorais', 'heroDrinks', 'drinks', 'semAlcool', 'pizza', 'cooki
     .cols { touch-action: pan-y; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
     .chip-bar.live { transition: none; }
     .grp { will-change: transform; }
-    .grp > .sec:first-child { margin-top: 14px; }
+    .body > .sec:first-child { margin-top: 14px; }
     .grp .pizza { margin: 14px 0 0; }
+    .grp[data-grp='combos'] .ph { display: block; margin-top: 30px; }
   }
 </style>
